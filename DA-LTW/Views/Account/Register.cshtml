@@ -1,0 +1,99 @@
+@model DA_LTW.Models.RegisterViewModel
+
+@{
+    ViewBag.Title = "Đăng ký";
+}
+
+<div class="max-w-2xl mx-auto mt-8">
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <!-- Card Header -->
+        <div class="bg-green-500 text-white p-6">
+            <h2 class="text-2xl font-bold flex items-center">
+                <i class="fas fa-user-plus mr-3"></i>
+                Đăng ký tài khoản
+            </h2>
+        </div>
+        
+        <!-- Card Body -->
+        <div class="p-6">
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { role = "form" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-red-600 mb-4 p-3 bg-red-50 rounded-lg" })
+                
+                <!-- Full Name -->
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.FullName, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.FullName, new { 
+                        @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition", 
+                        placeholder = "Họ và tên đầy đủ" 
+                    })
+                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+                
+                <!-- Email -->
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.Email, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.Email, new { 
+                        @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition", 
+                        placeholder = "name@example.com" 
+                    })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+                
+                <!-- Phone Number -->
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.PhoneNumber, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.PhoneNumber, new { 
+                        @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition", 
+                        placeholder = "Số điện thoại" 
+                    })
+                    @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+                
+                <!-- Password Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- Password -->
+                    <div>
+                        @Html.LabelFor(m => m.Password, new { @class = "block text-gray-700 font-medium mb-2" })
+                        @Html.PasswordFor(m => m.Password, new { 
+                            @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition", 
+                            placeholder = "Mật khẩu" 
+                        })
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-red-600 text-sm mt-1" })
+                    </div>
+                    
+                    <!-- Confirm Password -->
+                    <div>
+                        @Html.LabelFor(m => m.ConfirmPassword, new { @class = "block text-gray-700 font-medium mb-2" })
+                        @Html.PasswordFor(m => m.ConfirmPassword, new { 
+                            @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition", 
+                            placeholder = "Xác nhận mật khẩu" 
+                        })
+                        @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-red-600 text-sm mt-1" })
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" class="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 transition font-semibold text-lg">
+                        Đăng ký
+                    </button>
+                </div>
+            }
+        </div>
+        
+        <!-- Card Footer -->
+        <div class="bg-gray-50 p-4 text-center border-t border-gray-200">
+            <p class="text-gray-600">
+                Đã có tài khoản? 
+                <a href="@Url.Action("Login")" class="text-green-600 hover:text-green-800 font-medium">Đăng nhập ngay</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+}

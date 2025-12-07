@@ -1,0 +1,80 @@
+@model DA_LTW.Models.Book
+
+@{
+    ViewBag.Title = "Xác nhận xóa sách";
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý sách</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Xóa sách</span>
+    </div>
+</div>
+
+<div class="max-w-2xl mx-auto">
+    <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
+        <div class="flex items-center">
+            <i class="fas fa-exclamation-triangle text-red-600 text-2xl mr-3"></i>
+            <div>
+                <h2 class="text-xl font-bold text-red-800">Xác nhận xóa sách</h2>
+                <p class="text-red-700">Bạn có chắc chắn muốn xóa sách này? Hành động này không thể hoàn tác!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex gap-6 mb-6">
+            <img src="@(string.IsNullOrEmpty(Model.Image) ? "https://via.placeholder.com/200x300" : Model.Image)" 
+                 alt="@Model.Title" 
+                 class="w-32 h-48 object-cover rounded shadow" />
+            
+            <div class="flex-1">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">@Model.Title</h3>
+                
+                <dl class="space-y-2">
+                    <div class="flex">
+                        <dt class="w-32 font-medium text-gray-600">ISBN:</dt>
+                        <dd class="text-gray-900">@Model.ISBN</dd>
+                    </div>
+                    <div class="flex">
+                        <dt class="w-32 font-medium text-gray-600">Tác giả:</dt>
+                        <dd class="text-gray-900">@(Model.Author != null ? Model.Author.Name : "N/A")</dd>
+                    </div>
+                    <div class="flex">
+                        <dt class="w-32 font-medium text-gray-600">Thể loại:</dt>
+                        <dd class="text-gray-900">@(Model.Category != null ? Model.Category.Name : "N/A")</dd>
+                    </div>
+                    <div class="flex">
+                        <dt class="w-32 font-medium text-gray-600">Giá:</dt>
+                        <dd class="text-red-600 font-bold">@Model.Price.ToString("N0")₫</dd>
+                    </div>
+                    <div class="flex">
+                        <dt class="w-32 font-medium text-gray-600">Tồn kho:</dt>
+                        <dd class="text-gray-900">@Model.Stock</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("Delete", "BooksAdmin", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.BookID)
+            
+            <div class="flex space-x-4">
+                <button type="submit" class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition font-semibold">
+                    <i class="fas fa-trash mr-2"></i>Xác nhận xóa
+                </button>
+                <a href="@Url.Action("Index")" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                    <i class="fas fa-times mr-2"></i>Hủy
+                </a>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,88 @@
+@model DA_LTW.Models.EditProfileViewModel
+@{
+    ViewBag.Title = "Chỉnh sửa thông tin cá nhân";
+}
+
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6">
+            <i class="fas fa-user-edit text-primary mr-2"></i>
+            Chỉnh sửa thông tin cá nhân
+        </h2>
+
+        @using (Html.BeginForm("EditProfile", "Account", FormMethod.Post, new { @class = "space-y-6" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")">
+                @Html.ValidationSummary(true, "", new { @class = "text-red-700" })
+            </div>
+
+            <div class="space-y-5">
+                <!-- Full Name -->
+                <div>
+                    @Html.LabelFor(m => m.FullName, new { @class = "block text-sm font-semibold text-gray-700 mb-2" })
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition", placeholder = "Nhập họ và tên" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-red-500 text-sm mt-1" })
+                </div>
+
+                <!-- Phone Number -->
+                <div>
+                    @Html.LabelFor(m => m.PhoneNumber, new { @class = "block text-sm font-semibold text-gray-700 mb-2" })
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-phone"></i>
+                        </span>
+                        @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition", placeholder = "Nhập số điện thoại" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-red-500 text-sm mt-1" })
+                </div>
+
+                <!-- Address -->
+                <div>
+                    @Html.LabelFor(m => m.Address, new { @class = "block text-sm font-semibold text-gray-700 mb-2" })
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 top-0 flex pt-3 pl-3 text-gray-500">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </span>
+                        @Html.TextAreaFor(m => m.Address, 3, 0, new { @class = "w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition resize-none", placeholder = "Nhập địa chỉ" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-red-500 text-sm mt-1" })
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-between pt-4">
+                <a href="@Url.Action("Index", "Home")" class="text-gray-600 hover:text-gray-800 font-medium transition flex items-center">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Quay lại
+                </a>
+                <button type="submit" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold flex items-center shadow-md">
+                    <i class="fas fa-save mr-2"></i>
+                    Lưu thay đổi
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Additional Info Card -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mt-6">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <i class="fas fa-info-circle text-blue-500 text-2xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-sm font-semibold text-blue-900 mb-1">Thông tin quan trọng</h3>
+                <p class="text-sm text-blue-700">
+                    Email và tên đăng nhập không thể thay đổi sau khi đăng ký. 
+                    Nếu bạn cần thay đổi email, vui lòng liên hệ với quản trị viên.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

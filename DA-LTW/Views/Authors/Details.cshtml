@@ -1,0 +1,455 @@
+@model DA_LTW.Models.Author
+
+@{
+    ViewBag.Title = Model.Name;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Detail Button Animation */
+    .detail-btn-animated {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .detail-btn-animated::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+        transition: left 0.5s ease-in-out;
+        z-index: 0;
+        pointer-events: none;
+    }
+    
+    .detail-btn-animated:hover::before {
+        left: 100%;
+    }
+    
+    .detail-btn-animated > * {
+        position: relative;
+        z-index: 1;
+    }
+    
+    /* Button Outline to Fill Animation */
+    .btn-outline-fill {
+        position: relative;
+        border: 2px solid;
+        background: transparent;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .btn-outline-fill::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%) scaleX(0);
+        width: 100%;
+        height: 100%;
+        transition: transform 0.4s ease;
+        z-index: -1;
+    }
+    
+    .btn-outline-fill:hover::before {
+        transform: translateX(-50%) scaleX(1);
+    }
+    
+    /* Blue Button */
+    .btn-blue {
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+    
+    .btn-blue::before {
+        background: linear-gradient(to right, #2563eb, #3b82f6);
+    }
+    
+    .btn-blue:hover {
+        color: white;
+        border-color: #2563eb;
+    }
+    
+    /* Biography clamp */
+    .bio-clamp {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    /* Hide scrollbar for carousel */
+    #authorsContainer::-webkit-scrollbar {
+        display: none;
+    }
+</style>
+
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <div class="mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-600 py-4 px-6 rounded-lg shadow-sm">
+            <nav class="flex items-center flex-wrap gap-2 text-sm">
+                <a href="@Url.Action("Index", "Home")" 
+                   class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 hover:underline decoration-2 underline-offset-4">
+                    <i class="fas fa-home"></i>
+                    <span>Trang chủ</span>
+                </a>
+                <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                <a href="@Url.Action("Index", "Authors")" 
+                   class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 hover:underline decoration-2 underline-offset-4">
+                    Tác giả
+                </a>
+                <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+                <span class="text-gray-800 font-semibold max-w-md truncate" title="@Model.Name">@Model.Name</span>
+            </nav>
+        </div>
+
+        <!-- Author Profile Section -->
+        @{
+            var random = new Random();
+            var backgroundImages = new[] { "~/images/ABG1.png", "~/images/ABG2.png" };
+            var selectedBackground = backgroundImages[random.Next(backgroundImages.Length)];
+        }
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden mb-12">
+            <div class="relative h-48 bg-cover bg-center" style="background-image: url('@Url.Content(selectedBackground)');">
+                <div class="absolute inset-0 bg-gradient-to-r from-black/30 to-black/10"></div>
+                <div class="absolute -bottom-16 left-8 md:left-12 z-10">
+                    <div class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-xl overflow-hidden bg-white">
+                        @if (!string.IsNullOrEmpty(Model.Image))
+                        {
+                            <img src="@Model.Image" alt="@Model.Name" class="w-full h-full object-cover">
+                        }
+                        else
+                        {
+                            <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 text-4xl font-bold">
+                                @(Model.Name.Substring(0, 1).ToUpper())
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-20 pb-8 px-8 md:px-12">
+                <h1 class="text-3xl font-bold text-gray-900 mb-4">@Model.Name</h1>
+                
+                @if (!string.IsNullOrEmpty(Model.Biography))
+                {
+                    <div class="prose max-w-none text-gray-600">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Tiểu sử</h3>
+                        <p class="whitespace-pre-line">@Model.Biography</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Author's Books Section -->
+        <div class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                    <i class="fas fa-book text-blue-600"></i>
+                    Sách của @Model.Name
+                    <span class="text-sm font-normal text-gray-500 ml-2">(@(Model.Books != null ? Model.Books.Count : 0) đầu sách)</span>
+                </h2>
+            </div>
+
+            @if (Model.Books != null && Model.Books.Any())
+            {
+                var priceInfoDict = ViewBag.PriceInfo as Dictionary<int, DA_LTW.Helpers.BookPriceInfo>;
+                var initialDisplay = 5;
+                var hasMoreBooks = Model.Books.Count > initialDisplay;
+                
+                <div id="booksGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                    @foreach (var item in Model.Books.Take(initialDisplay))
+                    {
+                        var priceInfo = priceInfoDict != null && priceInfoDict.ContainsKey(item.BookID) ? priceInfoDict[item.BookID] : null;
+                        
+                        <a href="@Url.Action("Details", "Books", new { id = item.BookID })" class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col h-full border border-gray-100">
+                            <div class="relative pt-[140%] overflow-hidden bg-gray-100">
+                                <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                                     alt="@item.Title" 
+                                     class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                
+                                @if (priceInfo != null && priceInfo.HasDiscount)
+                                {
+                                    <div class="absolute top-2 left-2 z-10">
+                                        <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg">
+                                            <span class="text-xs font-bold">-@priceInfo.DiscountPercent%</span>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            
+                            <div class="p-4 flex flex-col flex-1">
+                                <h3 class="text-sm font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors" title="@item.Title">
+                                    @item.Title
+                                </h3>
+                                
+                                @if (priceInfo != null && priceInfo.HasDiscount)
+                                {
+                                    <div class="mb-3">
+                                        <div class="text-xs text-gray-400 line-through">@priceInfo.OriginalPrice.ToString("N0")₫</div>
+                                        <div class="text-lg font-bold text-red-600">@priceInfo.FinalPrice.ToString("N0")₫</div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="mb-3">
+                                        <span class="text-lg font-bold text-blue-600">@item.Price.ToString("N0")₫</span>
+                                    </div>
+                                }
+                                
+                                <div class="mt-auto">
+                                    <span class="detail-btn-animated w-full bg-white border border-gray-300 text-gray-700 font-medium py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-xs flex items-center justify-center">
+                                        <i class="fas fa-chevron-right text-xs mr-1"></i>
+                                        Chi tiết
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+                
+                if (hasMoreBooks)
+                {
+                    <div id="hiddenBooks" class="hidden grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mt-6">
+                        @foreach (var item in Model.Books.Skip(initialDisplay))
+                        {
+                            var priceInfo = priceInfoDict != null && priceInfoDict.ContainsKey(item.BookID) ? priceInfoDict[item.BookID] : null;
+                            
+                            <a href="@Url.Action("Details", "Books", new { id = item.BookID })" class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col h-full border border-gray-100">
+                                <div class="relative pt-[140%] overflow-hidden bg-gray-100">
+                                    <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                                         alt="@item.Title" 
+                                         class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                    
+                                    @if (priceInfo != null && priceInfo.HasDiscount)
+                                    {
+                                        <div class="absolute top-2 left-2 z-10">
+                                            <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg">
+                                                <span class="text-xs font-bold">-@priceInfo.DiscountPercent%</span>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                
+                                <div class="p-4 flex flex-col flex-1">
+                                    <h3 class="text-sm font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors" title="@item.Title">
+                                        @item.Title
+                                    </h3>
+                                    
+                                    @if (priceInfo != null && priceInfo.HasDiscount)
+                                    {
+                                        <div class="mb-3">
+                                            <div class="text-xs text-gray-400 line-through">@priceInfo.OriginalPrice.ToString("N0")₫</div>
+                                            <div class="text-lg font-bold text-red-600">@priceInfo.FinalPrice.ToString("N0")₫</div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="mb-3">
+                                            <span class="text-lg font-bold text-blue-600">@item.Price.ToString("N0")₫</span>
+                                        </div>
+                                    }
+                                    
+                                    <div class="mt-auto">
+                                        <span class="detail-btn-animated w-full bg-white border border-gray-300 text-gray-700 font-medium py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-xs flex items-center justify-center">
+                                            <i class="fas fa-chevron-right text-xs mr-1"></i>
+                                            Chi tiết
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        }
+                    </div>
+                    
+                    <div class="flex justify-center mt-6">
+                        <button id="seeMoreBtn" onclick="toggleBooks()" class="inline-flex items-center gap-2 px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all duration-300 font-medium shadow-md hover:shadow-lg">
+                            <span id="seeMoreText">Xem thêm</span>
+                            <i id="seeMoreIcon" class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                    </div>
+                }
+
+                <div class="flex justify-center mt-8">
+                    <a href="@Url.Action("Index", "Books", new { authorId = Model.AuthorID })" class="btn-outline-fill btn-blue inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium shadow-md hover:shadow-lg">
+                        <span>Xem tất cả các sách của tác giả đó</span>
+                        <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <i class="fas fa-book-open text-4xl text-gray-300 mb-3"></i>
+                    <p class="text-gray-500">Chưa có sách nào của tác giả này.</p>
+                </div>
+            }
+        </div>
+
+        <!-- Other Authors Carousel -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <i class="fas fa-users text-blue-600"></i>
+                Các tác giả khác
+            </h2>
+            
+            @{
+                var otherAuthors = ViewBag.OtherAuthors as List<DA_LTW.Models.Author>;
+                if (otherAuthors != null && otherAuthors.Any())
+                {
+                    <div class="relative">
+                        <!-- Navigation Buttons -->
+                        <button id="prevAuthor" class="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white hover:bg-blue-500 text-gray-800 hover:text-white w-12 h-12 rounded-full shadow-xl flex items-center justify-center transition-all duration-300">
+                            <i class="fas fa-chevron-left text-xl"></i>
+                        </button>
+                        
+                        <button id="nextAuthor" class="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white hover:bg-blue-500 text-gray-800 hover:text-white w-12 h-12 rounded-full shadow-xl flex items-center justify-center transition-all duration-300">
+                            <i class="fas fa-chevron-right text-xl"></i>
+                        </button>
+
+                        <!-- Carousel Container -->
+                        <div id="authorsContainer" class="overflow-x-scroll scroll-smooth px-12" style="-ms-overflow-style: none; scrollbar-width: none;">
+                            <div class="flex gap-6 py-2">
+                                @foreach (var author in otherAuthors)
+                                {
+                                    var bookCount = author.Books != null ? author.Books.Count : 0;
+                                    
+                                    <div class="flex-none w-64">
+                                        <a href="@Url.Action("Details", "Authors", new { id = author.AuthorID })" 
+                                           class="author-card block bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl hover:ring-2 hover:ring-blue-500 hover:ring-offset-2 no-underline transition-all duration-300 h-full">
+                                            
+                                            <!-- Author Image -->
+                                            <div class="author-image-container relative pb-[100%] bg-gradient-to-br from-blue-100 to-purple-100">
+                                                @if (!string.IsNullOrEmpty(author.Image))
+                                                {
+                                                    <img src="@author.Image" 
+                                                         alt="@author.Name" 
+                                                         class="absolute inset-0 w-full h-full object-cover" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="absolute inset-0 flex items-center justify-center">
+                                                        <i class="fas fa-user text-gray-300 text-6xl"></i>
+                                                    </div>
+                                                }
+                                                
+                                                <!-- Book Count Badge -->
+                                                @if (bookCount > 0)
+                                                {
+                                                    <div class="absolute top-3 right-3 z-10">
+                                                        <div class="bg-gradient-to-br from-blue-600 to-purple-700 text-white px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+                                                            <i class="fas fa-book text-xs"></i>
+                                                            <span class="text-sm font-bold">@bookCount</span>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                            
+                                            <!-- Author Info -->
+                                            <div class="p-5">
+                                                <!-- Name -->
+                                                <h3 class="text-lg font-bold text-gray-800 mb-2 hover:text-blue-600 transition line-clamp-2" title="@author.Name">
+                                                    @author.Name
+                                                </h3>
+                                                
+                                                <!-- Biography -->
+                                                @if (!string.IsNullOrEmpty(author.Biography))
+                                                {
+                                                    <p class="text-sm text-gray-600 mb-3 bio-clamp" title="@author.Biography">
+                                                        @author.Biography
+                                                    </p>
+                                                }
+                                                else
+                                                {
+                                                    <p class="text-sm text-gray-400 italic mb-3">
+                                                        Chưa có tiểu sử
+                                                    </p>
+                                                }
+                                                
+                                                <!-- Footer -->
+                                                <div class="pt-3 border-t border-gray-200">
+                                                    @if (bookCount > 0)
+                                                    {
+                                                        <div class="flex items-center justify-between text-sm">
+                                                            <span class="text-gray-600">
+                                                                <i class="fas fa-book-open mr-1 text-blue-500"></i>
+                                                                @bookCount @(bookCount == 1 ? "tác phẩm" : "tác phẩm")
+                                                            </span>
+                                                            <span class="text-blue-600 font-medium group-hover:translate-x-1 transition-transform inline-flex items-center">
+                                                                Chi tiết
+                                                                <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                                                            </span>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="text-sm text-gray-400 text-center">
+                                                            <i class="fas fa-exclamation-circle mr-1"></i>
+                                                            Chưa có tác phẩm nào
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-100">
+                        <i class="fas fa-users text-4xl text-gray-300 mb-3"></i>
+                        <p class="text-gray-500">Không có tác giả khác.</p>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function scrollAuthors(direction) {
+            const container = document.getElementById('authorsContainer');
+            const scrollAmount = 300;
+            container.scrollLeft += direction * scrollAmount;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const prevBtn = document.getElementById('prevAuthor');
+            const nextBtn = document.getElementById('nextAuthor');
+            
+            if (prevBtn && nextBtn) {
+                prevBtn.addEventListener('click', () => scrollAuthors(-1));
+                nextBtn.addEventListener('click', () => scrollAuthors(1));
+            }
+        });
+        
+        function toggleBooks() {
+            const hiddenBooks = document.getElementById('hiddenBooks');
+            const btn = document.getElementById('seeMoreBtn');
+            const text = document.getElementById('seeMoreText');
+            const icon = document.getElementById('seeMoreIcon');
+            
+            if (hiddenBooks.classList.contains('hidden')) {
+                hiddenBooks.classList.remove('hidden');
+                text.textContent = 'Ẩn bớt';
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                hiddenBooks.classList.add('hidden');
+                text.textContent = 'Xem thêm';
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+                // Scroll to books section
+                document.getElementById('booksGrid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    </script>
+}

@@ -1,0 +1,241 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Bookstore Admin</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#64748b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="bg-gray-800 text-white w-64 flex-shrink-0 transition-all duration-300 ease-in-out">
+            <!-- Logo -->
+            <div class="flex items-center justify-center h-20 border-b border-gray-700">
+                <a href="@Url.Action("Index", "HomeAdmin", new { area = "Admin" })" class="flex items-center space-x-3">
+                    <img id="logo-full" src="~/images/logo.png" alt="Logo" class="h-10">
+                    <img id="logo-compact" src="~/images/PHK.png" alt="Logo" class="h-6 hidden">
+                </a>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 overflow-y-auto py-4">
+                <div class="px-3 space-y-1">
+                    <!-- Dashboard -->
+                    <a href="@Url.Action("Index", "HomeAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/performance.png" alt="Dashboard" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Dashboard</span>
+                    </a>
+
+                    <!-- Sách -->
+                    <a href="@Url.Action("Index", "BooksAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/book.png" alt="Sách" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Sách</span>
+                    </a>
+
+                    <!-- Sản phẩm -->
+                    <a href="@Url.Action("Index", "ProductsAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/pencil-case.png" alt="Sản phẩm" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Sản phẩm</span>
+                    </a>
+
+                    <!-- Khuyến mãi -->
+                    <a href="@Url.Action("Index", "DiscountsAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/discount.png" alt="Khuyến mãi" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Khuyến mãi</span>
+                    </a>
+
+                    <!-- Divider -->
+                    <div class="border-t border-gray-700 my-3"></div>
+
+                    <!-- Thể loại -->
+                    <a href="@Url.Action("Index", "CategoriesAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/categories.png" alt="Thể loại" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Thể loại</span>
+                    </a>
+
+                    <!-- Tác giả -->
+                    <a href="@Url.Action("Index", "AuthorsAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/poem.png" alt="Tác giả" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Tác giả</span>
+                    </a>
+
+                    <!-- Người dùng -->
+                    <a href="@Url.Action("Index", "UsersAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/group.png" alt="Người dùng" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Người dùng</span>
+                    </a>
+
+                    <!-- Đơn hàng -->
+                    <a href="@Url.Action("Index", "OrdersAdmin", new { area = "Admin" })" class="flex items-center px-4 py-3 text-[#F1F5F9] hover:bg-gray-700 hover:text-[#3B82F6] rounded-lg transition group">
+                        <img src="~/images/stack-of-books.png" alt="Đơn hàng" class="w-6 h-6 mr-3">
+                        <span class="font-medium">Quản lý Đơn hàng</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Bar -->
+            <header class="bg-white shadow-sm h-16 flex items-center justify-between px-6">
+                <!-- Left: Toggle & Breadcrumb -->
+                <div class="flex items-center space-x-4">
+                    <button id="sidebar-toggle" class="text-gray-600 hover:text-gray-900 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-xl font-semibold text-gray-800">
+                        <i class="fas fa-cog mr-2 text-blue-600"></i>Admin Panel
+                    </h1>
+                </div>
+
+                <!-- Right: User Menu -->
+                <div class="flex items-center space-x-4">
+                    @if (Request.IsAuthenticated)
+                    {
+                        <div class="relative">
+                            <button onclick="toggleDropdown()" class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 focus:outline-none">
+                                <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
+                                    @User.Identity.Name.Substring(0, 1).ToUpper()
+                                </div>
+                                <span class="hidden md:block font-medium">@User.Identity.Name</span>
+                                <i class="fas fa-chevron-down text-sm"></i>
+                            </button>
+                            <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+                                <a href="@Url.Action("Index", "Home", new { area = "" })" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                    <i class="fas fa-store mr-3 text-blue-600"></i>Về trang chủ
+                                </a>
+                                <div class="border-t border-gray-200 my-1"></div>
+                                <a href="javascript:document.getElementById('logoutForm').submit()" class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                    <i class="fas fa-sign-out-alt mr-3 text-red-600"></i>Đăng xuất
+                                </a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account", new { area = "" })" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Đăng nhập
+                        </a>
+                    }
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="flex-1 overflow-y-auto bg-gray-50 p-6">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Overlay for mobile -->
+    <div id="sidebar-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"></div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    @using (Html.BeginForm("LogOff", "Account", new { area = "" }, FormMethod.Post, new { id = "logoutForm", style = "display:none;" }))
+    {
+        @Html.AntiForgeryToken()
+    }
+
+    <script>
+        // Sidebar toggle
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const logoFull = document.getElementById('logo-full');
+        const logoCompact = document.getElementById('logo-compact');
+
+        sidebarToggle.addEventListener('click', function() {
+            if (window.innerWidth < 1024) {
+                // Mobile: slide sidebar
+                sidebar.classList.toggle('-translate-x-full');
+                sidebarOverlay.classList.toggle('hidden');
+            } else {
+                // Desktop: collapse sidebar
+                sidebar.classList.toggle('w-20');
+                sidebar.classList.toggle('w-64');
+                
+                // Toggle logos
+                logoFull.classList.toggle('hidden');
+                logoCompact.classList.toggle('hidden');
+                
+                // Hide text when collapsed
+                const spans = sidebar.querySelectorAll('nav span');
+                spans.forEach(span => span.classList.toggle('hidden'));
+            }
+        });
+
+        // Close sidebar on overlay click (mobile)
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+
+        // Make sidebar slide from left on mobile
+        if (window.innerWidth < 1024) {
+            sidebar.classList.add('-translate-x-full', 'absolute', 'z-50', 'h-full');
+        }
+
+        // User dropdown toggle
+        function toggleDropdown() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('user-dropdown');
+            const button = event.target.closest('button');
+            
+            if (!button || button.getAttribute('onclick') !== 'toggleDropdown()') {
+                if (dropdown && !dropdown.classList.contains('hidden')) {
+                    dropdown.classList.add('hidden');
+                }
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth < 1024) {
+                sidebar.classList.add('-translate-x-full', 'absolute', 'z-50', 'h-full');
+                sidebar.classList.remove('w-20');
+                sidebar.classList.add('w-64');
+                
+                // Reset logos for mobile
+                logoFull.classList.remove('hidden');
+                logoCompact.classList.add('hidden');
+                
+                const spans = sidebar.querySelectorAll('nav span');
+                spans.forEach(span => span.classList.remove('hidden'));
+            } else {
+                sidebar.classList.remove('-translate-x-full', 'absolute', 'z-50', 'h-full');
+                sidebarOverlay.classList.add('hidden');
+            }
+        });
+    </script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

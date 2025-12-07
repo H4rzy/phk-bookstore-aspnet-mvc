@@ -1,0 +1,173 @@
+@model DA_LTW.Models.Author
+
+@{
+    ViewBag.Title = Model.Name;
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý tác giả</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">@Model.Name</span>
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto">
+    <!-- Author Profile Card -->
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
+        @{
+            var random = new Random();
+            var bgImage = random.Next(2) == 0 ? "ABG1.png" : "ABG2.png";
+        }
+        <div class="relative h-32 bg-cover bg-center" style="background-image: url('@Url.Content("~/images/" + bgImage)');">
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-900/30 to-indigo-900/30"></div>
+            
+            <div class="absolute -bottom-16 left-8 z-10">
+                <div class="w-32 h-32 rounded-full border-4 border-white shadow-xl overflow-hidden bg-white">
+                    @if (!string.IsNullOrEmpty(Model.Image))
+                    {
+                        <img src="@Model.Image" alt="@Model.Name" class="w-full h-full object-cover">
+                    }
+                    else
+                    {
+                        <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400 text-4xl font-bold">
+                            @(Model.Name.Substring(0, 1).ToUpper())
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="pt-20 pb-6 px-8">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">@Model.Name</h1>
+                    @if (Model.Books != null && Model.Books.Any())
+                    {
+                        <p class="text-gray-600">
+                            <i class="fas fa-book mr-1 text-blue-600"></i>
+                            <strong>@Model.Books.Count</strong> đầu sách
+                        </p>
+                    }
+                </div>
+                
+                <div class="flex gap-2">
+                    <a href="@Url.Action("Edit", new { id = Model.AuthorID })" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                        <i class="fas fa-edit mr-1"></i>Chỉnh sửa
+                    </a>
+                    <a href="@Url.Action("Delete", new { id = Model.AuthorID })" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                        <i class="fas fa-trash mr-1"></i>Xóa
+                    </a>
+                </div>
+            </div>
+            
+            @if (!string.IsNullOrEmpty(Model.Biography))
+            {
+                <div class="border-t border-gray-200 pt-4 mt-4">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Tiểu sử</h3>
+                    <p class="text-gray-600 whitespace-pre-line">@Model.Biography</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Author's Books Section -->
+    @if (Model.Books != null && Model.Books.Any())
+    {
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                <i class="fas fa-book text-blue-600"></i>
+                Danh sách sách
+            </h2>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hình ảnh</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tiêu đề</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Giá</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tồn kho</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach (var book in Model.Books)
+                        {
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3">
+                                    @if (!string.IsNullOrEmpty(book.Image))
+                                    {
+                                        <img src="@book.Image" alt="@book.Title" class="w-12 h-16 object-cover rounded shadow-sm">
+                                    }
+                                    else
+                                    {
+                                        <div class="w-12 h-16 bg-gray-200 rounded flex items-center justify-center">
+                                            <i class="fas fa-book text-gray-400"></i>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm font-semibold text-gray-900">@book.Title</div>
+                                    @if (!string.IsNullOrEmpty(book.ISBN))
+                                    {
+                                        <div class="text-xs text-gray-500">ISBN: @book.ISBN</div>
+                                    }
+                                </td>
+                                <td class="px-4 py-3 text-sm text-gray-900 font-semibold">
+                                    @book.Price.ToString("N0")₫
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if (book.Stock > 10)
+                                    {
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            @book.Stock
+                                        </span>
+                                    }
+                                    else if (book.Stock > 0)
+                                    {
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                            @book.Stock
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                            Hết hàng
+                                        </span>
+                                    }
+                                </td>
+                                <td class="px-4 py-3">
+                                    <a href="@Url.Action("Edit", "BooksAdmin", new { id = book.BookID })" class="text-blue-600 hover:text-blue-800 mr-3" title="Chỉnh sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="@Url.Action("Details", "Books", new { area = "", id = book.BookID })" class="text-green-600 hover:text-green-800" title="Xem chi tiết" target="_blank">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="bg-white rounded-xl shadow-lg p-12 text-center">
+            <i class="fas fa-book-open text-4xl text-gray-300 mb-3"></i>
+            <p class="text-gray-500">Tác giả này chưa có sách nào.</p>
+        </div>
+    }
+
+    <div class="mt-6">
+        <a href="@Url.Action("Index")" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold inline-block">
+            <i class="fas fa-arrow-left mr-2"></i>Quay lại danh sách
+        </a>
+    </div>
+</div>

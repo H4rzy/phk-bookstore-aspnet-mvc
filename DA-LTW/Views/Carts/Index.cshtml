@@ -1,0 +1,420 @@
+@model IEnumerable<DA_LTW.Models.Cart>
+
+@{
+    ViewBag.Title = "Giỏ hàng của bạn";
+    var total = Model.Sum(c => c.Quantity * (c.BookID.HasValue && c.Book != null ? c.Book.FinalPrice : (c.ProductID.HasValue && c.Product != null ? c.Product.FinalPrice : 0)));
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Giỏ hàng của bạn</h1>
+    <p class="text-gray-600 mt-2">Quản lý các sản phẩm trong giỏ hàng</p>
+</div>
+
+@* Warning if user hasn't set address *@
+@if (Model.Any() && ViewBag.HasAddress == false)
+{
+    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6 rounded-lg shadow-sm">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle text-yellow-600 text-2xl"></i>
+            </div>
+            <div class="ml-4 flex-1">
+                <h3 class="text-sm font-semibold text-yellow-900 mb-1">Chưa có địa chỉ giao hàng</h3>
+                <p class="text-sm text-yellow-700 mb-2">
+                    Bạn chưa nhập địa chỉ giao hàng. Vui lòng cập nhật địa chỉ để có thể đặt hàng và nhận sản phẩm.
+                </p>
+                <a href="@Url.Action("EditProfile", "Account")" 
+                   class="inline-flex items-center text-sm font-medium text-yellow-800 hover:text-yellow-900 underline">
+                    <i class="fas fa-map-marker-alt mr-1"></i>
+                    Nhập địa chỉ ngay
+                </a>
+            </div>
+        </div>
+    </div>
+}
+
+@if (Model.Any())
+{
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 space-y-4">
+            @foreach (var item in Model)
+            {
+                var isBook = item.BookID.HasValue && item.Book != null;
+                var isProduct = item.ProductID.HasValue && item.Product != null;
+                var itemName = isBook ? item.Book.Title : (isProduct ? item.Product.Name : "Unknown");
+                var itemImage = isBook ? item.Book.Image : (isProduct ? item.Product.Image : "");
+                var itemPrice = isBook ? item.Book.Price : (isProduct ? item.Product.Price : 0);
+                var itemFinalPrice = isBook ? item.Book.FinalPrice : (isProduct ? item.Product.FinalPrice : 0);
+                var itemDiscountPercent = isBook ? item.Book.DiscountPercent : (isProduct && item.Product.DiscountPercent.HasValue ? item.Product.DiscountPercent.Value : 0);
+                var hasDiscount = isBook ? item.Book.HasDiscount : (isProduct ? item.Product.HasDiscount : false);
+                var itemStock = isBook ? item.Book.Stock : (isProduct ? item.Product.Stock : 0);
+                var detailsController = isBook ? "Books" : "Products";
+                var detailsId = isBook ? item.Book.BookID : (isProduct ? item.Product.ProductID : 0);
+                
+                <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition">
+                    <div class="flex gap-4">
+                        <!-- Item Image -->
+                        <div class="flex-shrink-0 relative">
+                            <img src="@(string.IsNullOrEmpty(itemImage) ? "https://via.placeholder.com/120x180" : itemImage)" 
+                                 alt="@itemName" 
+                                 class="w-24 h-36 object-cover rounded shadow" />
+                            @if (hasDiscount)
+                            {
+                                <div class="absolute top-0 right-0 bg-gradient-to-br from-red-500 to-pink-600 text-white px-2 py-1 rounded-bl-lg rounded-tr shadow-lg">
+                                    <span class="text-xs font-bold">-@itemDiscountPercent%</span>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Item Info -->
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-lg font-bold text-gray-900 mb-2 hover:text-blue-600 transition">
+                                <a href="@Url.Action("Details", detailsController, new { id = detailsId, area = "" })">
+                                    @itemName
+                                </a>
+                            </h3>
+                            
+                            @if (isBook && item.Book.Author != null)
+                            {
+                                <p class="text-sm text-gray-600 mb-2">
+                                    <i class="fas fa-user mr-1"></i>
+                                    @item.Book.Author.Name
+                                </p>
+                            }
+                            else if (isProduct && item.Product.Brand != null)
+                            {
+                                <p class="text-sm text-gray-600 mb-2">
+                                    <i class="fas fa-award mr-1"></i>
+                                    @item.Product.Brand.Name
+                                </p>
+                            }
+                            
+                            <p class="text-sm text-gray-600 mb-3">
+                                <i class="fas fa-tag mr-1"></i>
+                                @if (isBook && item.Book.Category != null)
+                                {
+                                    @item.Book.Category.Name
+                                }
+                                else if (isProduct && item.Product.Category != null)
+                                {
+                                    @item.Product.Category.Name
+                                }
+                                else
+                                {
+                                    @:Chưa phân loại
+                                }
+                            </p>
+
+                            <!-- Price & Quantity -->
+                            <div class="flex items-center justify-between flex-wrap gap-4">
+                                <div>
+                                    @if (hasDiscount)
+                                    {
+                                        <div class="mb-1">
+                                            <span class="text-sm text-gray-500 line-through">@itemPrice.ToString("N0")₫</span>
+                                        </div>
+                                        <p class="text-2xl font-bold text-red-600">
+                                            @itemFinalPrice.ToString("N0")₫
+                                        </p>
+                                        <p class="text-xs text-green-600 font-semibold">
+                                            <i class="fas fa-arrow-down mr-1"></i>
+                                            Tiết kiệm: @((itemPrice - itemFinalPrice).ToString("N0"))₫
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-2xl font-bold text-red-600">
+                                            @itemPrice.ToString("N0")₫
+                                        </p>
+                                    }
+                                    <p class="text-sm text-gray-500 mt-1">
+                                        Tồn kho: @itemStock
+                                    </p>
+                                </div>
+
+                                <!-- Quantity Controls -->
+                                <div class="flex items-center gap-3">
+                                    <label class="text-sm font-medium text-gray-700">Số lượng:</label>
+                                    <div class="flex items-center border border-gray-300 rounded-lg">
+                                        <button type="button" 
+                                                onclick="decreaseQuantity(@item.Id)"
+                                                class="px-3 py-2 hover:bg-gray-100 transition">
+                                            <i class="fas fa-minus text-gray-600"></i>
+                                        </button>
+                                        <input type="text" 
+                                               id="qty-@item.Id"
+                                               value="@item.Quantity" 
+                                               readonly
+                                               data-cart-id="@item.Id"
+                                               data-price="@itemFinalPrice"
+                                               data-max="@itemStock"
+                                               class="w-16 px-2 py-2 text-center border-x border-gray-300 focus:outline-none" />
+                                        <button type="button" 
+                                                onclick="increaseQuantity(@item.Id)"
+                                                class="px-3 py-2 hover:bg-gray-100 transition">
+                                            <i class="fas fa-plus text-gray-600"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <button type="button" 
+                                            onclick="removeItem(@item.Id)"
+                                            class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Subtotal -->
+                            <div class="mt-4 pt-4 border-t border-gray-200">
+                                <p class="text-sm text-gray-600">
+                                    Tạm tính: 
+                                    <span id="subtotal-@item.Id" class="text-lg font-bold text-gray-900">
+                                        @((item.Quantity * itemFinalPrice).ToString("N0"))₫
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Clear Cart Button -->
+            <div class="flex justify-end">
+                @using (Html.BeginForm("ClearCart", "Carts", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" 
+                            onclick="return confirm('Bạn có chắc muốn xóa tất cả sản phẩm trong giỏ hàng?')"
+                            class="text-red-600 hover:text-red-800 font-medium">
+                        <i class="fas fa-trash-alt mr-2"></i>Xóa tất cả
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-md p-6 sticky top-4">
+                <h2 class="text-xl font-bold text-gray-900 mb-6">Tóm tắt đơn hàng</h2>
+                
+                <div class="space-y-4 mb-6">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Tổng sản phẩm:</span>
+                        <span id="total-items" class="font-semibold">@Model.Count()</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Tổng số lượng:</span>
+                        <span id="total-quantity" class="font-semibold">@Model.Sum(c => c.Quantity)</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Tạm tính:</span>
+                        <span id="subtotal" class="font-semibold">@total.ToString("N0")₫</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Phí vận chuyển:</span>
+                        <span class="font-semibold text-green-600">Miễn phí</span>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-200">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-lg font-bold text-gray-900">Tổng cộng:</span>
+                        <span id="grand-total" class="text-2xl font-bold text-red-600">@total.ToString("N0")₫</span>
+                    </div>
+
+                    <a href="@Url.Action("Checkout", "Carts")" 
+                       class="block w-full bg-blue-500 text-white text-center px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold mb-3">
+                        <i class="fas fa-shopping-bag mr-2"></i>Tiến hành thanh toán
+                    </a>
+
+                    <a href="@Url.Action("Index", "Books", new { area = "" })" 
+                       class="block w-full bg-gray-200 text-gray-700 text-center px-6 py-3 rounded-lg hover:bg-gray-300 transition font-medium">
+                        <i class="fas fa-arrow-left mr-2"></i>Tiếp tục mua sắm
+                    </a>
+                </div>
+
+                <!-- Trust Badges -->
+                <div class="mt-6 pt-6 border-t border-gray-200 space-y-3">
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-shield-alt text-green-500 mr-2"></i>
+                        <span>Thanh toán an toàn</span>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-truck text-blue-500 mr-2"></i>
+                        <span>Giao hàng toàn quốc</span>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-undo text-orange-500 mr-2"></i>
+                        <span>Đổi trả trong 7 ngày</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Empty Cart -->
+    <div class="bg-white rounded-lg shadow-md p-12 text-center">
+        <div class="max-w-md mx-auto">
+            <i class="fas fa-shopping-cart text-gray-300 text-6xl mb-6"></i>
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Giỏ hàng trống</h2>
+            <p class="text-gray-600 mb-8">
+                Bạn chưa có sản phẩm nào trong giỏ hàng. Hãy khám phá và thêm những cuốn sách yêu thích nhé!
+            </p>
+            <a href="@Url.Action("Index", "Books", new { area = "" })" 
+               class="inline-block bg-blue-500 text-white px-8 py-3 rounded-lg hover:bg-blue-600 transition font-semibold">
+                <i class="fas fa-book mr-2"></i>Khám phá sách
+            </a>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function increaseQuantity(cartId) {
+            const qtyInput = document.getElementById('qty-' + cartId);
+            const currentQty = parseInt(qtyInput.value);
+            const maxStock = parseInt(qtyInput.getAttribute('data-max'));
+            
+            if (currentQty >= maxStock) {
+                showToast('Đã đạt tối đa tồn kho!', 'error');
+                return;
+            }
+            
+            const newQty = currentQty + 1;
+            qtyInput.value = newQty;
+            updateQuantity(cartId, newQty);
+        }
+
+        function decreaseQuantity(cartId) {
+            const qtyInput = document.getElementById('qty-' + cartId);
+            const currentQty = parseInt(qtyInput.value);
+            
+            if (currentQty <= 1) {
+                showToast('Số lượng tối thiểu là 1!', 'error');
+                return;
+            }
+            
+            const newQty = currentQty - 1;
+            qtyInput.value = newQty;
+            updateQuantity(cartId, newQty);
+        }
+
+        function updateQuantity(cartId, quantity) {
+            const qtyInput = document.getElementById('qty-' + cartId);
+            
+            // If quantity not provided, get from input
+            if (typeof quantity === 'undefined') {
+                quantity = parseInt(qtyInput.value);
+            }
+            
+            const price = parseFloat(qtyInput.getAttribute('data-price'));
+            
+            // Validate quantity
+            if (isNaN(quantity) || quantity < 1) {
+                qtyInput.value = 1;
+                quantity = 1;
+            }
+            
+            const maxStock = parseInt(qtyInput.getAttribute('data-max'));
+            if (quantity > maxStock) {
+                showToast('Số lượng vượt quá tồn kho!', 'error');
+                qtyInput.value = maxStock;
+                quantity = maxStock;
+            }
+
+            $.ajax({
+                url: '@Url.Action("UpdateQuantity", "Carts")',
+                type: 'POST',
+                data: {
+                    cartId: cartId,
+                    quantity: quantity
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Update subtotal for this item
+                        const subtotal = quantity * price;
+                        document.getElementById('subtotal-' + cartId).textContent = subtotal.toLocaleString('vi-VN') + '₫';
+                        
+                        // Recalculate totals
+                        recalculateTotals();
+                        
+                        showToast('Đã cập nhật số lượng!');
+                    } else {
+                        showToast(response.message || 'Có lỗi xảy ra!', 'error');
+                        location.reload();
+                    }
+                },
+                error: function() {
+                    showToast('Có lỗi xảy ra!', 'error');
+                }
+            });
+        }
+
+        function removeItem(cartId) {
+            if (!confirm('Bạn có chắc muốn xóa sách này khỏi giỏ hàng?')) {
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("RemoveFromCart", "Carts")',
+                type: 'POST',
+                data: {
+                    id: cartId
+                },
+                success: function(response) {
+                    location.reload();
+                },
+                error: function() {
+                    showToast('Có lỗi xảy ra!', 'error');
+                }
+            });
+        }
+
+        function recalculateTotals() {
+            let totalQuantity = 0;
+            let totalAmount = 0;
+            let itemCount = 0;
+
+            // Calculate from all quantity inputs
+            document.querySelectorAll('input[id^="qty-"]').forEach(function(input) {
+                const quantity = parseInt(input.value) || 0;
+                const price = parseFloat(input.getAttribute('data-price')) || 0;
+                
+                totalQuantity += quantity;
+                totalAmount += quantity * price;
+                itemCount++;
+            });
+
+            // Update summary
+            document.getElementById('total-items').textContent = itemCount;
+            document.getElementById('total-quantity').textContent = totalQuantity;
+            document.getElementById('subtotal').textContent = totalAmount.toLocaleString('vi-VN') + '₫';
+            document.getElementById('grand-total').textContent = totalAmount.toLocaleString('vi-VN') + '₫';
+        }
+
+        function showToast(message, type = 'success') {
+            let toast = document.getElementById('cart-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'cart-toast';
+                document.body.appendChild(toast);
+            }
+            
+            const bgColor = type === 'error' ? 'bg-red-500' : 'bg-green-500';
+            toast.className = `fixed top-20 right-4 ${bgColor} text-white px-6 py-4 rounded-lg shadow-lg z-50`;
+            toast.innerHTML = `<div class="flex items-center">
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'} mr-2"></i>
+                <span>${message}</span>
+            </div>`;
+            
+            toast.classList.remove('hidden');
+            setTimeout(function() {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+}

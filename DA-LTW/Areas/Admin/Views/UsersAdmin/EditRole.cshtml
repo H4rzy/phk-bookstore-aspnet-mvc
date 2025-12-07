@@ -1,0 +1,175 @@
+@model DA_LTW.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Quản lý vai trò";
+    var currentRoles = (IList<string>)ViewBag.CurrentRoles;
+    var allRoles = (List<Microsoft.AspNet.Identity.EntityFramework.IdentityRole>)ViewBag.AllRoles;
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý người dùng</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Quản lý vai trò</span>
+    </div>
+</div>
+
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Quản lý vai trò người dùng</h1>
+
+    <!-- User Info Card -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex items-center gap-4">
+            <div class="h-16 w-16 flex-shrink-0">
+                <div class="h-16 w-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+                    @Model.Email.Substring(0, 1).ToUpper()
+                </div>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-gray-900">@Model.FullName</h2>
+                <p class="text-gray-600">@Model.Email</p>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("EditRole", "UsersAdmin", FormMethod.Post, new { @class = "space-y-6" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.Hidden("id", Model.Id)
+
+        <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Chọn vai trò</h3>
+                
+                @if (allRoles != null && allRoles.Any())
+                {
+                    <div class="space-y-3">
+                        @foreach (var role in allRoles)
+                        {
+                            var isChecked = currentRoles.Contains(role.Name);
+                            var roleId = "role_" + role.Id;
+                            
+                            <div class="flex items-center p-4 border rounded-lg hover:bg-gray-50 transition @(isChecked ? "border-blue-500 bg-blue-50" : "border-gray-200")">
+                                <input type="checkbox" 
+                                       id="@roleId" 
+                                       name="selectedRoles" 
+                                       value="@role.Name" 
+                                       @(isChecked ? "checked" : "")
+                                       class="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" />
+                                
+                                <label for="@roleId" class="ml-3 flex-1 cursor-pointer">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="font-semibold text-gray-900">
+                                                @if (role.Name == "Admin")
+                                                {
+                                                    <i class="fas fa-crown text-purple-600 mr-2"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-user text-blue-600 mr-2"></i>
+                                                }
+                                                @role.Name
+                                            </p>
+                                            <p class="text-sm text-gray-500">
+                                                @if (role.Name == "Admin")
+                                                {
+                                                    <span>Quản trị viên - Toàn quyền quản lý hệ thống</span>
+                                                }
+                                                else if (role.Name == "User")
+                                                {
+                                                    <span>Người dùng - Quyền truy cập cơ bản</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@role.Name</span>
+                                                }
+                                            </p>
+                                        </div>
+                                        @if (isChecked)
+                                        {
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                <i class="fas fa-check mr-1"></i>Đã gán
+                                            </span>
+                                        }
+                                    </div>
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                        <p class="text-yellow-800">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Không tìm thấy vai trò nào trong hệ thống
+                        </p>
+                    </div>
+                }
+            </div>
+
+            <!-- Current Roles Info -->
+            @if (currentRoles.Any())
+            {
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                    <p class="text-blue-800 font-semibold mb-2">
+                        <i class="fas fa-info-circle mr-2"></i>Vai trò hiện tại:
+                    </p>
+                    <div class="flex gap-2">
+                        @foreach (var role in currentRoles)
+                        {
+                            if (role == "Admin")
+                            {
+                                <span class="px-3 py-1 text-sm font-semibold rounded-full bg-purple-100 text-purple-800">
+                                    <i class="fas fa-crown mr-1"></i>@role
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="px-3 py-1 text-sm font-semibold rounded-full bg-blue-100 text-blue-800">
+                                    <i class="fas fa-user mr-1"></i>@role
+                                </span>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                    <p class="text-yellow-800">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        Người dùng này chưa được gán vai trò nào
+                    </p>
+                </div>
+            }
+
+            <!-- Warning Note -->
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                <p class="text-red-800 text-sm">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <strong>Lưu ý:</strong> Việc thay đổi vai trò sẽ ảnh hưởng đến quyền truy cập của người dùng. Hãy chắc chắn về quyết định của bạn trước khi lưu.
+                </p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold">
+                    <i class="fas fa-save mr-2"></i>Lưu thay đổi
+                </button>
+                <a href="@Url.Action("Details", new { id = Model.Id })" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                    <i class="fas fa-arrow-left mr-2"></i>Quay lại
+                </a>
+                <a href="@Url.Action("Index")" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition font-semibold">
+                    <i class="fas fa-list mr-2"></i>Danh sách người dùng
+                </a>
+            </div>
+        </div>
+    }
+</div>

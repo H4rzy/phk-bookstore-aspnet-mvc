@@ -1,0 +1,60 @@
+@model DA_LTW.Models.Category
+
+@{
+    ViewBag.Title = "Thêm thể loại mới";
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý thể loại</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Thêm mới</span>
+    </div>
+</div>
+
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Thêm thể loại mới</h1>
+
+    @using (Html.BeginForm("Create", "CategoriesAdmin", FormMethod.Post, new { @class = "space-y-6" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4" })
+
+        <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <!-- Name -->
+            <div>
+                @Html.LabelFor(m => m.Name, "Tên thể loại", new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextBoxFor(m => m.Name, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent", placeholder = "Nhập tên thể loại" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-red-600 text-sm mt-1" })
+            </div>
+
+            <!-- Genre Selection -->
+            <div>
+                @Html.LabelFor(m => m.GenreId, "Genre (tùy chọn)", new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.DropDownList("GenreId", (SelectList)ViewBag.GenreId, "-- Không chọn --", new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" })
+                @Html.ValidationMessageFor(m => m.GenreId, "", new { @class = "text-red-600 text-sm mt-1" })
+                <small class="text-gray-500 text-xs">Liên kết thể loại với genre nếu có</small>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold">
+                    <i class="fas fa-save mr-2"></i>Lưu
+                </button>
+                <a href="@Url.Action("Index")" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                    <i class="fas fa-times mr-2"></i>Hủy
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+}

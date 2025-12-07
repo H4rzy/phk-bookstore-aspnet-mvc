@@ -1,0 +1,351 @@
+@model IEnumerable<DA_LTW.Models.Order>
+
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<!-- Admin Banner -->
+<div class="-mx-6 -mt-6 overflow-hidden h-64">
+    <img src="~/images/adminbanner3.png" alt="Admin Banner" class="w-full h-full object-cover">
+</div>
+
+<!-- Welcome Banner -->
+<div class="bg-gradient-to-r from-blue-600 to-purple-600 shadow-lg py-3 mb-8 -mx-6"></div>
+
+<!-- Statistics Cards Row 1 -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <!-- Total Books Card -->
+    <a href="@Url.Action("Index", "BooksAdmin")" class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md p-6 hover transform hover:scale-105 transition duration-300">
+        <div class="flex items-center justify-between text-white">
+            <div>
+                <p class="text-blue-100 text-sm font-medium">Tổng số sách</p>
+                <p class="text-4xl font-bold mt-2">@ViewBag.TotalBooks</p>
+                <p class="text-blue-100 text-xs mt-2">
+                    <i class="fas fa-book mr-1"></i>Books Management
+                </p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-book text-3xl"></i>
+            </div>
+        </div>
+    </a>
+
+    <!-- Total Products Card -->
+    <a href="@Url.Action("Index", "ProductsAdmin")" class="bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-md p-6 hover:shadow-xl transform hover:scale-105 transition duration-300">
+        <div class="flex items-center justify-between text-white">
+            <div>
+                <p class="text-green-100 text-sm font-medium">Sản phẩm khác</p>
+                <p class="text-4xl font-bold mt-2">@ViewBag.TotalProducts</p>
+                <p class="text-green-100 text-xs mt-2">
+                    <i class="fas fa-box mr-1"></i>Products Management
+                </p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-box text-3xl"></i>
+            </div>
+        </div>
+    </a>
+
+    <!-- Total Orders Card -->
+    <a href="@Url.Action("Index", "OrdersAdmin")" class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg shadow-md p-6 hover:shadow-xl transform hover:scale-105 transition duration-300">
+        <div class="flex items-center justify-between text-white">
+            <div>
+                <p class="text-orange-100 text-sm font-medium">Tổng đơn hàng</p>
+                <p class="text-4xl font-bold mt-2">@ViewBag.TotalOrders</p>
+                <p class="text-orange-100 text-xs mt-2">
+                    <i class="fas fa-clock mr-1"></i>@ViewBag.PendingOrders đang chờ
+                </p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-shopping-cart text-3xl"></i>
+            </div>
+        </div>
+    </a>
+
+    <!-- Total Revenue Card -->
+    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between text-white">
+            <div>
+                <p class="text-purple-100 text-sm font-medium">Tổng doanh thu</p>
+                <p class="text-3xl font-bold mt-2">@ViewBag.TotalRevenue.ToString("N0")₫</p>
+                <p class="text-purple-100 text-xs mt-2">
+                    <i class="fas fa-chart-line mr-1"></i>Revenue
+                </p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                <i class="fas fa-dollar-sign text-3xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards Row 2 -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Users Card -->
+    <a href="@Url.Action("Index", "UsersAdmin")" class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition border-l-4 border-indigo-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Người dùng</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">@ViewBag.TotalUsers</p>
+            </div>
+            <div class="bg-indigo-100 p-3 rounded-full">
+                <i class="fas fa-users text-indigo-600 text-2xl"></i>
+            </div>
+        </div>
+    </a>
+
+    <!-- Total Discounts Card -->
+    <a href="@Url.Action("Index", "DiscountsAdmin")" class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition border-l-4 border-red-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Khuyến mãi</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">@ViewBag.TotalDiscounts</p>
+                <p class="text-green-600 text-xs mt-1">
+                    <i class="fas fa-check-circle mr-1"></i>@ViewBag.ActiveDiscounts đang hoạt động
+                </p>
+            </div>
+            <div class="bg-red-100 p-3 rounded-full">
+                <i class="fas fa-percent text-red-600 text-2xl"></i>
+            </div>
+        </div>
+    </a>
+
+    <!-- Total Authors Card -->
+    <a href="@Url.Action("Index", "AuthorsAdmin")" class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition border-l-4 border-yellow-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Tác giả</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">@ViewBag.TotalAuthors</p>
+            </div>
+            <div class="bg-yellow-100 p-3 rounded-full">
+                <i class="fas fa-user-edit text-yellow-600 text-2xl"></i>
+            </div>
+        </div>
+    </a>
+
+    <!-- Total Categories Card -->
+    <a href="@Url.Action("Index", "CategoriesAdmin")" class="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition border-l-4 border-pink-500">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-500 text-sm font-medium">Thể loại</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">@ViewBag.TotalCategories</p>
+            </div>
+            <div class="bg-pink-100 p-3 rounded-full">
+                <i class="fas fa-tags text-pink-600 text-2xl"></i>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Quick Actions -->
+<div class="bg-white rounded-lg shadow-md p-6 mb-8">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">
+        <i class="fas fa-bolt text-yellow-500 mr-2"></i>Thao tác nhanh
+    </h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <a href="@Url.Action("Create", "BooksAdmin")" class="flex flex-col items-center justify-center bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-4 rounded-lg transition border border-blue-200">
+            <i class="fas fa-plus-circle text-2xl mb-2"></i>
+            <span class="text-sm font-medium">Thêm sách</span>
+        </a>
+        <a href="@Url.Action("Create", "ProductsAdmin")" class="flex flex-col items-center justify-center bg-green-50 hover:bg-green-100 text-green-700 px-4 py-4 rounded-lg transition border border-green-200">
+            <i class="fas fa-plus-circle text-2xl mb-2"></i>
+            <span class="text-sm font-medium">Thêm sản phẩm</span>
+        </a>
+        <a href="@Url.Action("Create", "DiscountsAdmin")" class="flex flex-col items-center justify-center bg-red-50 hover:bg-red-100 text-red-700 px-4 py-4 rounded-lg transition border border-red-200">
+            <i class="fas fa-percent text-2xl mb-2"></i>
+            <span class="text-sm font-medium">Thêm khuyến mãi</span>
+        </a>
+        <a href="@Url.Action("Index", "OrdersAdmin")" class="flex flex-col items-center justify-center bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-4 rounded-lg transition border border-orange-200">
+            <i class="fas fa-list text-2xl mb-2"></i>
+            <span class="text-sm font-medium">Xem đơn hàng</span>
+        </a>
+        <a href="@Url.Action("Index", "UsersAdmin")" class="flex flex-col items-center justify-center bg-purple-50 hover:bg-purple-100 text-purple-700 px-4 py-4 rounded-lg transition border border-purple-200">
+            <i class="fas fa-users text-2xl mb-2"></i>
+            <span class="text-sm font-medium">Quản lý user</span>
+        </a>
+        <a href="@Url.Action("Create", "AuthorsAdmin")" class="flex flex-col items-center justify-center bg-yellow-50 hover:bg-yellow-100 text-yellow-700 px-4 py-4 rounded-lg transition border border-yellow-200">
+            <i class="fas fa-user-plus text-2xl mb-2"></i>
+            <span class="text-sm font-medium">Thêm tác giả</span>
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- Recent Orders -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+            <h2 class="text-xl font-bold flex items-center">
+                <i class="fas fa-shopping-cart mr-2"></i>Đơn hàng gần đây
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mã đơn</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ngày</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tổng tiền</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @if (Model.Any())
+                    {
+                                foreach (var order in Model)
+                        {
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <a href="@Url.Action("Details", "OrdersAdmin", new { id = order.OrderId })" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        #@order.OrderId
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                                    @order.OrderDate.ToString("dd/MM/yyyy")
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">
+                                    @order.TotalAmount.ToString("N0")₫
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    @switch (order.Status)
+                                    {
+                                        case "Pending":
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                <i class="fas fa-clock mr-1"></i>Chờ
+                                            </span>
+                                            break;
+                                        case "Processing":
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                                <i class="fas fa-sync mr-1"></i>Xử lý
+                                            </span>
+                                            break;
+                                        case "Shipped":
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                                <i class="fas fa-truck mr-1"></i>Gửi
+                                            </span>
+                                            break;
+                                        case "Delivered":
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                <i class="fas fa-check mr-1"></i>Giao
+                                            </span>
+                                            break;
+                                        case "Cancelled":
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                                <i class="fas fa-times mr-1"></i>Hủy
+                                            </span>
+                                            break;
+                                        default:
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">@order.Status</span>
+                                            break;
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                <i class="fas fa-inbox text-3xl mb-2"></i>
+                                <p>Chưa có đơn hàng nào</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Any())
+        {
+            <div class="px-6 py-3 bg-gray-50 border-t">
+                <a href="@Url.Action("Index", "OrdersAdmin")" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                    Xem tất cả đơn hàng <i class="fas fa-arrow-right ml-1"></i>
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-red-500 to-red-600 text-white">
+            <h2 class="text-xl font-bold flex items-center">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Cảnh báo tồn kho
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tên</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Loại</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tồn kho</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @{
+                        var hasLowStock = false;
+                        if (ViewBag.LowStockBooks != null && ((List<DA_LTW.Models.Book>)ViewBag.LowStockBooks).Any())
+                        {
+                            foreach (var book in (List<DA_LTW.Models.Book>)ViewBag.LowStockBooks)
+                            {
+                                hasLowStock = true;
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <a href="@Url.Action("Edit", "BooksAdmin", new { id = book.BookID })" class="text-blue-600 hover:text-blue-800 font-medium">
+                                            @book.Title
+                                        </a>
+                                        <p class="text-xs text-gray-500">@(book.Author != null ? book.Author.Name : "N/A")</p>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">
+                                            <i class="fas fa-book mr-1"></i>Sách
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-bold rounded-full @(book.Stock == 0 ? "bg-red-100 text-red-800" : "bg-orange-100 text-orange-800")">
+                                            @book.Stock
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        
+                        if (ViewBag.LowStockProducts != null && ((List<DA_LTW.Models.Product>)ViewBag.LowStockProducts).Any())
+                        {
+                            foreach (var product in (List<DA_LTW.Models.Product>)ViewBag.LowStockProducts)
+                            {
+                                hasLowStock = true;
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <a href="@Url.Action("Edit", "ProductsAdmin", new { id = product.ProductID })" class="text-blue-600 hover:text-blue-800 font-medium">
+                                            @product.Name
+                                        </a>
+                                        <p class="text-xs text-gray-500">@(product.Brand != null ? product.Brand.Name : "N/A")</p>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">
+                                            <i class="fas fa-box mr-1"></i>Sản phẩm
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs font-bold rounded-full @(product.Stock == 0 ? "bg-red-100 text-red-800" : "bg-orange-100 text-orange-800")">
+                                            @product.Stock
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        
+                        if (!hasLowStock)
+                        {
+                            <tr>
+                                <td colspan="3" class="px-6 py-8 text-center text-gray-500">
+                                    <i class="fas fa-check-circle text-green-500 text-3xl mb-2"></i>
+                                    <p>Tất cả đều có đủ tồn kho</p>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

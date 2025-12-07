@@ -1,0 +1,76 @@
+@model IEnumerable<DA_LTW.Models.Book>
+
+@{
+    ViewBag.Title = "Kết quả tìm kiếm";
+}
+
+<!-- Page Header -->
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">
+        Kết quả tìm kiếm cho: "<span class="text-blue-600">@ViewBag.SearchString</span>"
+    </h1>
+    <hr class="border-gray-300" />
+</div>
+
+<!-- Search Results -->
+@if (!Model.Any())
+{
+    <div class="text-center py-16">
+        <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-xl mb-6">Không tìm thấy sách nào phù hợp với từ khóa của bạn.</p>
+        <a href="@Url.Action("Index")" class="inline-block bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-medium">
+            Xem tất cả sách
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        @foreach (var item in Model)
+        {
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
+                <!-- Book Image -->
+                <div class="relative pb-[133%] overflow-hidden bg-gray-100">
+                    <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                         alt="@item.Title" 
+                         class="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                </div>
+                
+                <!-- Book Info -->
+                <div class="p-4 flex flex-col flex-1">
+                    <!-- Title -->
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2 line-clamp-2 hover:text-blue-600 transition" title="@item.Title">
+                        @item.Title
+                    </h3>
+                    
+                    <!-- Author -->
+                    <p class="text-sm text-gray-600 mb-3">
+                        @(item.Author != null ? item.Author.Name : "Chưa có tác giả")
+                    </p>
+                    
+                    <!-- Price -->
+                    <p class="text-xl font-bold text-red-600 mb-4">
+                        @item.Price.ToString("N0") ₫
+                    </p>
+                    
+                    <!-- Action Buttons -->
+                    <div class="mt-auto space-y-2">
+                        <a href="@Url.Action("Details", "Books", new { id = item.BookID })" 
+                           class="block w-full text-center bg-white border-2 border-blue-500 text-blue-500 px-4 py-2 rounded-lg hover:bg-blue-50 transition font-medium">
+                            <i class="fas fa-info-circle mr-2"></i>Chi tiết
+                        </a>
+                        <a href="@Url.Action("AddToCart", "Carts", new { bookId = item.BookID })" 
+                           class="block w-full text-center bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition font-medium">
+                            <i class="fas fa-cart-plus mr-2"></i>Thêm vào giỏ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Results Count -->
+    <div class="mt-8 text-center text-gray-600">
+        <p>Tìm thấy @Model.Count() kết quả</p>
+    </div>
+}

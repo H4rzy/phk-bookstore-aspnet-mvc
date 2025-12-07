@@ -1,0 +1,553 @@
+@using DA_LTW.Models
+@{
+    var db = new BookstoreContext();
+    var allGenres = db.BookGenres.OrderBy(g => g.Name).ToList();
+    var allProductCategories = db.ProductCategories.OrderBy(c => c.Name).ToList();
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Bookstore</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="~/images/PHK.png">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/Content/Site.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    @RenderSection("styles", required: false)
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#64748b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col overflow-x-hidden">
+    <!-- Navigation Bar -->
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"].ToString();
+        var currentAction = ViewContext.RouteData.Values["action"].ToString();
+        var navClass = (currentController == "Books" || currentController == "Products") && currentAction == "Index" 
+            ? "bg-blue-700 z-40 shadow-lg" 
+            : "bg-blue-700 fixed top-0 left-0 right-0 z-50 shadow-lg";
+    }
+    <nav class="@navClass">
+        <!-- Top Bar -->
+        <div class="border-b border-blue-600">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16 lg:h-20">
+                    <!-- Logo -->
+                    <a href="@Url.Action("Index", "Home")" class="flex items-center hover:opacity-90 transition">
+                        <img src="~/images/logo.png" alt="Bookstore Logo" class="h-10 lg:h-14">
+                    </a>
+
+                    <!-- Search Bar with Autocomplete -->
+                    <div class="hidden md:flex flex-1 max-w-2xl mx-8 relative" id="search-container">
+                        <form action="@Url.Action("Index", "Books")" method="get" class="relative w-full" id="search-form">
+                            <input type="text" 
+                                   id="search-input"
+                                   name="searchString"
+                                   placeholder="Tìm kiếm sản phẩm..." 
+                                   autocomplete="off"
+                                   class="w-full px-5 py-3 pr-24 text-base rounded-lg border-0 focus:outline-none focus:ring-2 focus:ring-yellow-400 shadow-sm text-gray-700 placeholder-gray-400">
+                            
+                            <!-- Clear Button -->
+                            <button type="button" 
+                                    id="clear-search" 
+                                    class="hidden absolute right-14 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition p-1">
+                                <i class="fas fa-times text-lg"></i>
+                            </button>
+                            
+                            <!-- Search Button -->
+                            <button type="submit" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-blue-600 transition">
+                                <i class="fas fa-search text-lg"></i>
+                            </button>
+                        </form>
+                        
+                        <!-- Autocomplete Dropdown -->
+                        <div id="search-results" class="hidden absolute top-full left-0 right-0 bg-white rounded-b-lg shadow-2xl border border-gray-200 max-h-[32rem] overflow-y-auto z-50 mt-1">
+                            <!-- Results will be dynamically populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Right Section -->
+                    <div class="flex items-center space-x-6">
+                        <!-- User Info -->
+                        @if (Request.IsAuthenticated)
+                        {
+                            <div class="relative">
+                                <button onclick="toggleDropdown()" class="flex items-center space-x-2 text-white hover:text-yellow-400 transition">
+                                    <i class="fas fa-user-circle text-2xl"></i>
+                                    <div class="hidden md:block">
+                                        <span class="text-sm">Hi, <span class="font-semibold">@(ViewBag.UserFullName ?? User.Identity.Name)</span></span>
+                                    </div>
+                                </button>
+                                <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-2 z-50">
+                                    <a href="@Url.Action("EditProfile", "Account")" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                        <i class="fas fa-user-edit mr-2"></i>Chỉnh sửa thông tin
+                                    </a>
+                                    <a href="@Url.Action("MyOrders", "Account")" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                        <i class="fas fa-shopping-bag mr-2"></i>Đơn hàng của tôi
+                                    </a>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <a href="@Url.Action("Index", "HomeAdmin", new { area = "Admin" })" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                            <i class="fas fa-cog mr-2"></i>Admin Panel
+                                        </a>
+                                    }
+                                    <a href="javascript:document.getElementById('logoutForm').submit()" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition">
+                                        <i class="fas fa-sign-out-alt mr-2"></i>Đăng xuất
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Login", "Account")" class="flex items-center space-x-2 text-white hover:text-yellow-400 transition">
+                                <i class="fas fa-user-circle text-2xl"></i>
+                                <div class="hidden md:block">
+                                    <span class="text-sm font-semibold">Đăng nhập / Tài khoản</span>
+                                </div>
+                            </a>
+                        }
+
+                        <!-- Cart -->
+                        <a href="@Url.Action("Index", "Carts")" class="relative text-white hover:text-yellow-400 transition group">
+                            <i class="fas fa-shopping-cart text-3xl @(Session["CartCount"] != null && (int)Session["CartCount"] > 0 ? "animate-pulse" : "")"></i>
+                            @if (Session["CartCount"] != null && (int)Session["CartCount"] > 0)
+                            {
+                                <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center animate-pulse shadow-lg shadow-red-500/50">
+                                    @Session["CartCount"]
+                                </span>
+                            }
+                        </a>
+
+                        <!-- Mobile Menu Toggle -->
+                        <button id="mobile-menu-btn" class="md:hidden text-white hover:text-yellow-400 transition p-2">
+                            <i class="fas fa-bars text-2xl"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Menu Bar -->
+        <div class="bg-white shadow-sm hidden md:block">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-center space-x-6 lg:space-x-10 h-14">
+                    <!-- Trang chủ -->
+                    <div>
+                        <a href="@Url.Action("Index", "Home")" class="flex items-center space-x-2 text-blue-700 hover:text-blue-900 transition text-base font-semibold h-14">
+                            <img src="~/images/house.png" alt="Trang chủ" class="w-6 h-6">
+                            <span>Trang chủ</span>
+                        </a>
+                    </div>
+
+                    <!-- Sách -->
+                    <div class="relative group">
+                        <a href="@Url.Action("Index", "Books")" class="flex items-center space-x-2 text-blue-700 hover:text-blue-900 transition text-base font-semibold h-14">
+                            <img src="~/images/book.png" alt="Sách" class="w-6 h-6">
+                            <span>Sách</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </a>
+                        <!-- Mega Menu Dropdown - Full Width -->
+                        <div class="fixed top-[8.5rem] left-0 right-0 bg-white shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <div class="max-w-7xl mx-auto px-8 py-6">
+                                <div class="flex gap-8">
+                                    @{
+                                        var genresPerColumn = (int)Math.Ceiling(allGenres.Count / 3.0);
+                                        var columns = new List<List<BookGenre>>();
+                                        for (int i = 0; i < 3; i++)
+                                        {
+                                            columns.Add(allGenres.Skip(i * genresPerColumn).Take(genresPerColumn).ToList());
+                                        }
+                                    }
+
+                                    @for (int col = 0; col < columns.Count; col++)
+                                    {
+                                        <div class="flex-1 @(col < 2 ? "border-r border-gray-200 pr-6" : "")">
+                                            @foreach (var genre in columns[col])
+                                            {
+                                                <a href="@Url.Action("Index", "Books", new { genreId = genre.GenreId })" class="block py-2 text-sm text-gray-700 hover:text-blue-600 transition">
+                                                    @genre.Name <i class="fas fa-chevron-right text-xs ml-1"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+
+                                    <!-- Image Column -->
+                                    <div class="w-80">
+                                        <img src="~/images/menusach.jpg" alt="Sách Tiếng Việt" class="w-full h-full object-cover rounded-lg shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tác giả -->
+                    <div>
+                        <a href="@Url.Action("Index", "Authors")" class="flex items-center space-x-2 text-blue-700 hover:text-blue-900 transition text-base font-semibold h-14">
+                            <img src="~/images/book (1).png" alt="Tác giả" class="w-6 h-6">
+                            <span>Tác giả</span>
+                        </a>
+                    </div>
+
+                    <!-- Sản phẩm khác -->
+                    <div class="relative group">
+                        <a href="@Url.Action("Index", "Products")" class="flex items-center space-x-2 text-blue-700 hover:text-blue-900 transition text-base font-semibold h-14">
+                            <img src="~/images/pencil-case.png" alt="Sản phẩm khác" class="w-6 h-6">
+                            <span>Sản phẩm khác</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </a>
+                        <!-- Mega Menu Dropdown - Full Width -->
+                        <div class="fixed top-[8.5rem] left-0 right-0 bg-white shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <div class="max-w-7xl mx-auto px-8 py-6">
+                                <div class="flex gap-8">
+                                    @{
+                                        var categoriesPerColumn = (int)Math.Ceiling(allProductCategories.Count / 3.0);
+                                        var categoryColumns = new List<List<ProductCategory>>();
+                                        for (int i = 0; i < 3; i++)
+                                        {
+                                            categoryColumns.Add(allProductCategories.Skip(i * categoriesPerColumn).Take(categoriesPerColumn).ToList());
+                                        }
+                                    }
+
+                                    @for (int col = 0; col < categoryColumns.Count; col++)
+                                    {
+                                        <div class="flex-1 @(col < 2 ? "border-r border-gray-200 pr-6" : "")">
+                                            @foreach (var category in categoryColumns[col])
+                                            {
+                                                <a href="@Url.Action("Index", "Products", new { categoryId = category.ProductCategoryId })" class="block py-2 text-sm text-gray-700 hover:text-blue-600 transition">
+                                                    @category.Name <i class="fas fa-chevron-right text-xs ml-1"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    }
+
+                                    <!-- Image Column -->
+                                    <div class="w-80">
+                                        <img src="~/images/menudungcu.jpg" alt="Sản phẩm khác" class="w-full h-full object-cover rounded-lg shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About Us -->
+                    <div>
+                        <a href="@Url.Action("About", "Home")" class="flex items-center space-x-2 text-blue-700 hover:text-blue-900 transition text-base font-semibold h-14">
+                            <img src="~/images/avatar.png" alt="About Us" class="w-6 h-6">
+                            <span>About Us</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-600">
+            <div class="container mx-auto px-4 py-4 space-y-2">
+                <!-- Search on Mobile -->
+                <div class="mb-4">
+                    <form action="@Url.Action("Index", "Books")" method="get">
+                        <input type="text" 
+                               name="searchString"
+                               placeholder="Tìm kiếm sản phẩm..." 
+                               class="w-full px-4 py-2 rounded-lg text-gray-700">
+                    </form>
+                </div>
+                
+                <a href="@Url.Action("Index", "Home")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                    <i class="fas fa-home mr-2"></i>Trang chủ
+                </a>
+                <a href="@Url.Action("Index", "Books")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                    <i class="fas fa-book mr-2"></i>Sách
+                </a>
+                <a href="@Url.Action("Index", "Authors")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                    <i class="fas fa-user-pen mr-2"></i>Tác giả
+                </a>
+                <a href="@Url.Action("Index", "Products")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                    <i class="fas fa-gifts mr-2"></i>Sản phẩm khác
+                </a>
+                <a href="@Url.Action("About", "Home")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                    <i class="fas fa-info-circle mr-2"></i>About Us
+                </a>
+                <a href="@Url.Action("Index", "Carts")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                    <i class="fas fa-shopping-cart mr-2"></i>Giỏ hàng
+                </a>
+                
+                @if (!Request.IsAuthenticated)
+                {
+                    <a href="@Url.Action("Login", "Account")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Đăng nhập
+                    </a>
+                    <a href="@Url.Action("Register", "Account")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                        <i class="fas fa-user-plus mr-2"></i>Đăng ký
+                    </a>
+                }
+                else
+                {
+                    <div class="text-white font-semibold py-2 px-4">
+                        Xin chào, @(ViewBag.UserFullName ?? User.Identity.Name)
+                    </div>
+                    <a href="@Url.Action("EditProfile", "Account")" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                        <i class="fas fa-user-edit mr-2"></i>Chỉnh sửa thông tin
+                    </a>
+                    if (User.IsInRole("Admin"))
+                    {
+                        <a href="@Url.Action("Index", "HomeAdmin", new { area = "Admin" })" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                            <i class="fas fa-cog mr-2"></i>Admin Panel
+                        </a>
+                    }
+                    <a href="javascript:document.getElementById('logoutForm').submit()" class="block text-white hover:text-yellow-400 py-2 px-4 rounded transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Đăng xuất
+                    </a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    @if (Request.IsAuthenticated)
+    {
+        using (Html.BeginForm("LogOff", "Account", new { area = "" }, FormMethod.Post, new { id = "logoutForm", @class = "hidden" }))
+        {
+            @Html.AntiForgeryToken()
+        }
+    }
+
+
+    <!-- Main Content -->
+    @{
+        var isHomePage = currentController == "Home" && ViewContext.RouteData.Values["action"].ToString() == "Index";
+        
+        var mainClass = "";
+        if (isHomePage)
+        {
+            // Homepage: no padding, but has top margin to avoid header
+            mainClass = "flex-1 w-full mx-auto mt-32 mb-8";
+        }
+        else if ((currentController == "Books" || currentController == "Products") && currentAction == "Index")
+        {
+            // Books/Products page: has padding, no top margin (because of filter bar)
+            mainClass = "flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 mb-8 max-w-7xl";
+        }
+        else if (currentController == "Authors" && currentAction == "Index")
+        {
+            // Authors page: has padding and top margin
+            mainClass = "flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 mt-32 mb-8 max-w-7xl";
+        }
+        else
+        {
+            // Other pages: has padding and top margin
+            mainClass = "flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 mt-32 mb-8 max-w-7xl";
+        }
+    }
+    <main class="@mainClass">
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-5 mb-6 rounded-lg shadow-md animate-fade-in" role="alert">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-2xl mr-3"></i>
+                        <span class="font-medium text-base">@TempData["SuccessMessage"]</span>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-green-800 hover:text-green-900 ml-4">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-5 mb-6 rounded-lg shadow-md animate-fade-in" role="alert">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle text-2xl mr-3"></i>
+                        <span class="font-medium text-base">@TempData["ErrorMessage"]</span>
+                    </div>
+                    <button onclick="this.parentElement.parentElement.remove()" class="text-red-800 hover:text-red-900 ml-4">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-sm">
+                    &copy; @DateTime.Now.Year - Bookstore ASP.NET MVC 5
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // User dropdown toggle
+        function toggleDropdown() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('user-dropdown');
+            if (dropdown && !event.target.closest('[onclick="toggleDropdown()"]') && !event.target.closest('#user-dropdown')) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // ===== Search Autocomplete =====
+        (function() {
+            const searchInput = document.getElementById('search-input');
+            const searchResults = document.getElementById('search-results');
+            const clearButton = document.getElementById('clear-search');
+            const searchForm = document.getElementById('search-form');
+            let searchTimeout;
+
+            if (!searchInput || !searchResults) return;
+
+            // Debounced search function
+            function performSearch(query) {
+                clearTimeout(searchTimeout);
+                
+                if (!query || query.length < 2) {
+                    searchResults.classList.add('hidden');
+                    clearButton.classList.add('hidden');
+                    return;
+                }
+
+                // Show clear button
+                clearButton.classList.remove('hidden');
+
+                searchTimeout = setTimeout(function() {
+                    $.ajax({
+                        url: '@Url.Action("SearchSuggestions", "Books")',
+                        type: 'GET',
+                        data: { query: query },
+                        success: function(response) {
+                            if (response.success && response.results && response.results.length > 0) {
+                                renderResults(response.results, query);
+                            } else {
+                                renderNoResults();
+                            }
+                        },
+                        error: function() {
+                            renderNoResults();
+                        }
+                    });
+                }, 300); // 300ms debounce
+            }
+
+            // Render search results
+            function renderResults(results, query) {
+                let html = '';
+                
+                results.forEach(function(item) {
+                    const imageUrl = item.image || 'https://via.placeholder.com/48x68?text=No+Image';
+                    const price = Number(item.price).toLocaleString('vi-VN');
+                    const controller = item.type === 'book' ? 'Books' : 'Products';
+                    const typeLabel = item.type === 'book' ? 'Sách' : 'Sản phẩm';
+                    const typeBadgeColor = item.type === 'book' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700';
+                    
+                    html += `
+                        <a href="@Url.Action("Details", "${controller}")?id=${item.id}" class="search-result-item">
+                            <img src="${imageUrl}" alt="${item.title}">
+                            <div class="search-result-info">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="${typeBadgeColor} text-xs px-2 py-0.5 rounded font-semibold">${typeLabel}</span>
+                                </div>
+                                <div class="search-result-title">${item.title}</div>
+                                <div class="search-result-price">${price}₫</div>
+                            </div>
+                        </a>
+                    `;
+                });
+                
+                // Add "View More" link
+                html += `
+                    <a href="@Url.Action("Index", "Books")?searchString=${encodeURIComponent(query)}" 
+                       class="search-view-more">
+                        XEM THÊM SẢN PHẨM <i class="fas fa-chevron-right ml-1"></i>
+                    </a>
+                `;
+                
+                searchResults.innerHTML = html;
+                searchResults.classList.remove('hidden');
+            }
+
+            // Render no results message
+            function renderNoResults() {
+                searchResults.innerHTML = '<div class="search-no-results">Không tìm thấy sản phẩm nào</div>';
+                searchResults.classList.remove('hidden');
+            }
+
+            // Input event listener
+            searchInput.addEventListener('input', function() {
+                performSearch(this.value.trim());
+            });
+
+            // Clear button click
+            clearButton.addEventListener('click', function() {
+                searchInput.value = '';
+                searchResults.classList.add('hidden');
+                clearButton.classList.add('hidden');
+                searchInput.focus();
+            });
+
+            // Click outside to close
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('#search-container')) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+
+            // Escape key to close
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    searchResults.classList.add('hidden');
+                }
+            });
+
+            // Prevent form submit when clicking in dropdown (except on links)
+            searchResults.addEventListener('click', function(event) {
+                if (event.target.tagName !== 'A') {
+                    event.preventDefault();
+                }
+            });
+        })();
+    </script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

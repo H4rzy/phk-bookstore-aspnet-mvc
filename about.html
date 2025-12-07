@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- SEO Meta Tags -->
+    <title>PHK Bookstore — Đọc để lớn lên, học để thành công</title>
+    <meta name="description"
+        content="PHK Bookstore là nhà sách trực tuyến mang đến trải nghiệm mua sách uy tín, tiện lợi và truyền cảm hứng. Passion • Humanity • Knowledge.">
+    <meta name="keywords" content="PHK Bookstore, nhà sách online, sách hay, tri thức, đam mê đọc sách">
+
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="PHK Bookstore — Đọc để lớn lên, học để thành công">
+    <meta property="og:description"
+        content="Sách hay mỗi ngày — tri thức cho mọi hành trình. Khám phá thế giới sách tại PHK Bookstore.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://phkbookstore.com/about">
+    <meta property="og:image" content="https://phkbookstore.com/images/og-image.jpg">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'phk-blue': '#1e40af',
+                        'phk-blue-light': '#3b82f6',
+                        'phk-accent': '#A2C0F3',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .animate-fadeInDown {
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+
+        .animate-fadeInLeft {
+            animation: fadeInLeft 0.8s ease-out forwards;
+        }
+
+        .animate-fadeInRight {
+            animation: fadeInRight 0.8s ease-out forwards;
+        }
+
+        .animate-scaleIn {
+            animation: scaleIn 0.6s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+        }
+
+        .scroll-reveal.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-100 font-sans antialiased">
+
+    <!-- ==================== HEADER ==================== -->
+    <header
+        class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-lg shadow-lg border-b border-blue-100/50 transition-all duration-300">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="/" class="flex items-center space-x-3 group">
+                    <div
+                        class="w-11 h-11 bg-gradient-to-br from-phk-blue to-phk-blue-light rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-xl group-hover:scale-110 transform transition-all duration-300">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                                d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" />
+                        </svg>
+                    </div>
+                    <span
+                        class="text-2xl font-extrabold bg-gradient-to-r from-phk-blue via-blue-600 to-phk-blue-light bg-clip-text text-transparent">
+                        PHK Bookstore
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <ul class="hidden md:flex items-center space-x-2">
+                    <li><a href="/"
+                            class="px-5 py-2.5 text-gray-700 hover:text-phk-blue hover:bg-blue-50/80 rounded-xl font-medium transition-all duration-300">Trang
+                            chủ</a></li>
+                    <li><a href="/catalog"
+                            class="px-5 py-2.5 text-gray-700 hover:text-phk-blue hover:bg-blue-50/80 rounded-xl font-medium transition-all duration-300">Danh
+                            mục sách</a></li>
+                    <li><a href="/about"
+                            class="px-5 py-2.5 text-white bg-gradient-to-r from-phk-blue to-phk-blue-light rounded-xl shadow-lg font-semibold hover:shadow-xl hover:scale-105 transition-all duration-300"
+                            aria-current="page">Giới thiệu</a></li>
+                    <li><a href="/contact"
+                            class="px-5 py-2.5 text-gray-700 hover:text-phk-blue hover:bg-blue-50/80 rounded-xl font-medium transition-all duration-300">Liên
+                            hệ</a></li>
+                </ul>
+
+                <!-- Mobile Menu Button -->
+                <button
+                    class="md:hidden text-gray-700 hover:text-phk-blue p-2 hover:bg-blue-50 rounded-xl transition-all duration-300"
+                    aria-label="Menu">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="relative pt-20">
+
+        <!-- Decorative background blobs -->
+        <div class="fixed top-0 -left-20 w-96 h-96 bg-blue-300/20 rounded-full blur-3xl animate-float -z-10"></div>
+        <div class="fixed top-1/3 -right-20 w-96 h-96 bg-purple-300/15 rounded-full blur-3xl animate-float -z-10"
+            style="animation-delay: 1.5s;"></div>
+
+        <!-- ==================== HERO SECTION ==================== -->
+        <section
+            class="relative bg-gradient-to-br from-phk-blue via-blue-600 to-blue-500 text-white py-28 md:py-36 lg:py-44 overflow-hidden">
+            <!-- Animated background patterns -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(255,255,255,0.1),transparent_50%)]">
+            </div>
+            <div
+                class="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(255,255,255,0.08),transparent_60%)]">
+            </div>
+
+            <!-- Decorative shapes -->
+            <div class="absolute top-20 right-10 w-72 h-72 bg-white/5 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-20 left-10 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl"></div>
+
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <div class="scroll-reveal" data-animation="fadeInDown">
+                    <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-8 leading-tight">
+                        <span
+                            class="inline-block hover:scale-110 transition-transform duration-300 cursor-default">PHK</span>
+                        <span
+                            class="inline-block hover:scale-110 transition-transform duration-300 cursor-default">Bookstore</span>
+                    </h1>
+                    <p class="text-2xl sm:text-3xl md:text-4xl font-bold text-blue-100 mb-6">
+                        Đọc để lớn lên, học để thành công
+                    </p>
+                </div>
+
+                <div class="scroll-reveal" data-animation="fadeInUp" data-delay="200">
+                    <p class="text-lg sm:text-xl md:text-2xl text-blue-50 mb-6 max-w-4xl mx-auto leading-relaxed px-4">
+                        PHK Bookstore là nhà sách trực tuyến mang đến trải nghiệm mua sách uy tín, tiện lợi và truyền
+                        cảm hứng.
+                        Chúng tôi chọn lọc sách theo chất lượng và giá trị — để mỗi cuốn sách bạn sở hữu đều đáng giá.
+                    </p>
+                </div>
+
+                <div class="scroll-reveal" data-animation="fadeInUp" data-delay="400">
+                    <p class="text-xl sm:text-2xl text-blue-200 mb-12 font-semibold">
+                        ✨ Sách hay mỗi ngày — tri thức cho mọi hành trình
+                    </p>
+                </div>
+
+                <div class="scroll-reveal" data-animation="scaleIn" data-delay="600">
+                    <a href="/catalog"
+                        class="inline-flex items-center space-x-3 px-10 py-5 bg-white text-phk-blue rounded-2xl shadow-2xl hover:shadow-blue-300/50 hover:scale-110 hover:-translate-y-2 transform transition-all duration-300 font-bold text-lg group">
+                        <span>Khám phá sách ngay</span>
+                        <svg class="w-6 h-6 group-hover:translate-x-2 transition-transform duration-300" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Wave divider -->
+            <svg class="absolute bottom-0 left-0 w-full h-16 sm:h-20 md:h-24" viewBox="0 0 1200 120"
+                preserveAspectRatio="none">
+                <path
+                    d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z"
+                    class="fill-white"></path>
+            </svg>
+        </section>
+
+        <!-- ==================== PHK MEANING SECTION ==================== -->
+        <section class="py-20 md:py-28 bg-white relative overflow-hidden">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 scroll-reveal" data-animation="fadeInUp">
+                    <h2
+                        class="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 mb-6 bg-gradient-to-r from-phk-blue to-blue-600 bg-clip-text text-transparent">
+                        Ý nghĩa của PHK
+                    </h2>
+                    <p class="text-gray-600 text-xl md:text-2xl max-w-3xl mx-auto font-medium">
+                        PHK không chỉ là tên thương hiệu — đó là triết lý và tầm nhìn của chúng tôi
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8 lg:gap-10 max-w-7xl mx-auto">
+
+                    <!-- P - Passion -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 via-blue-100/50 to-white rounded-3xl p-8 lg:p-10 hover:shadow-2xl hover:-translate-y-3 transform transition-all duration-500 border-2 border-blue-200/50"
+                        data-animation="fadeInLeft" data-delay="100">
+                        <div
+                            class="w-20 h-20 bg-gradient-to-br from-phk-blue to-blue-600 rounded-2xl flex items-center justify-center mb-8 mx-auto shadow-xl group-hover:scale-110 group-hover:rotate-6 transform transition-all duration-500">
+                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-black text-phk-blue mb-3 text-center">P – Passion</h3>
+                        <h4 class="text-xl font-bold text-gray-800 mb-4 text-center">Đam mê</h4>
+                        <p class="text-gray-600 text-lg leading-relaxed text-center">
+                            Chúng tôi bắt đầu từ niềm đam mê với sách và tri thức. Mỗi cuốn sách được chọn lọc đều mong
+                            muốn lan tỏa cảm hứng đọc.
+                        </p>
+                    </div>
+
+                    <!-- H - Humanity -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 via-blue-100/50 to-white rounded-3xl p-8 lg:p-10 hover:shadow-2xl hover:-translate-y-3 transform transition-all duration-500 border-2 border-blue-200/50"
+                        data-animation="fadeInUp" data-delay="200">
+                        <div
+                            class="w-20 h-20 bg-gradient-to-br from-phk-blue to-blue-600 rounded-2xl flex items-center justify-center mb-8 mx-auto shadow-xl group-hover:scale-110 group-hover:rotate-6 transform transition-all duration-500">
+                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-black text-phk-blue mb-3 text-center">H – Humanity</h3>
+                        <h4 class="text-xl font-bold text-gray-800 mb-4 text-center">Nhân văn</h4>
+                        <p class="text-gray-600 text-lg leading-relaxed text-center">
+                            PHK đề cao giá trị nhân văn trong nội dung sách — sách giúp chúng ta tử tế hơn, thấu hiểu
+                            hơn.
+                        </p>
+                    </div>
+
+                    <!-- K - Knowledge -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 via-blue-100/50 to-white rounded-3xl p-8 lg:p-10 hover:shadow-2xl hover:-translate-y-3 transform transition-all duration-500 border-2 border-blue-200/50"
+                        data-animation="fadeInRight" data-delay="300">
+                        <div
+                            class="w-20 h-20 bg-gradient-to-br from-phk-blue to-blue-600 rounded-2xl flex items-center justify-center mb-8 mx-auto shadow-xl group-hover:scale-110 group-hover:rotate-6 transform transition-all duration-500">
+                            <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-black text-phk-blue mb-3 text-center">K – Knowledge</h3>
+                        <h4 class="text-xl font-bold text-gray-800 mb-4 text-center">Tri thức</h4>
+                        <p class="text-gray-600 text-lg leading-relaxed text-center">
+                            Tri thức là nền tảng phát triển; PHK cung cấp đầu sách giúp bạn mở rộng hiểu biết và phát
+                            triển bản thân.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MISSION & VISION ==================== -->
+        <section class="py-20 md:py-28 bg-gradient-to-br from-blue-50 via-white to-blue-50/50 relative">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+                <div class="grid md:grid-cols-2 gap-10 lg:gap-12">
+
+                    <!-- Mission -->
+                    <div class="scroll-reveal bg-white rounded-3xl shadow-2xl p-8 lg:p-10 hover:shadow-blue-200/50 hover:-translate-y-2 transform transition-all duration-500 border border-blue-100"
+                        data-animation="fadeInLeft">
+                        <div class="flex items-center mb-8">
+                            <div
+                                class="w-14 h-14 bg-gradient-to-br from-phk-blue to-blue-600 rounded-2xl flex items-center justify-center mr-5 shadow-lg">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path
+                                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-black text-gray-900">Sứ mệnh</h3>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-start group">
+                                <span
+                                    class="flex-shrink-0 w-2 h-2 bg-phk-blue rounded-full mt-2 mr-4 group-hover:scale-150 transition-transform duration-300"></span>
+                                <span class="text-gray-700 text-lg leading-relaxed">Mang đến trải nghiệm mua sách trực
+                                    tuyến mượt mà, tiện lợi và đáng tin cậy</span>
+                            </li>
+                            <li class="flex items-start group">
+                                <span
+                                    class="flex-shrink-0 w-2 h-2 bg-phk-blue rounded-full mt-2 mr-4 group-hover:scale-150 transition-transform duration-300"></span>
+                                <span class="text-gray-700 text-lg leading-relaxed">Chọn lọc và cung cấp những đầu sách
+                                    chất lượng, có giá trị thực sự</span>
+                            </li>
+                            <li class="flex items-start group">
+                                <span
+                                    class="flex-shrink-0 w-2 h-2 bg-phk-blue rounded-full mt-2 mr-4 group-hover:scale-150 transition-transform duration-300"></span>
+                                <span class="text-gray-700 text-lg leading-relaxed">Xây dựng cộng đồng người yêu sách,
+                                    lan tỏa văn hóa đọc trong xã hội</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Vision -->
+                    <div class="scroll-reveal bg-white rounded-3xl shadow-2xl p-8 lg:p-10 hover:shadow-blue-200/50 hover:-translate-y-2 transform transition-all duration-500 border border-blue-100"
+                        data-animation="fadeInRight">
+                        <div class="flex items-center mb-8">
+                            <div
+                                class="w-14 h-14 bg-gradient-to-br from-phk-blue to-blue-600 rounded-2xl flex items-center justify-center mr-5 shadow-lg">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                    <path fill-rule="evenodd"
+                                        d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                                        clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-black text-gray-900">Tầm nhìn</h3>
+                        </div>
+                        <p class="text-gray-700 text-xl leading-relaxed">
+                            Trở thành nền tảng sách trực tuyến được yêu thích và tin dùng hàng đầu tại Việt Nam,
+                            nơi mọi người tìm thấy tri thức và cảm hứng cho hành trình phát triển bản thân.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== CORE VALUES ==================== -->
+        <section class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 scroll-reveal" data-animation="fadeInUp">
+                    <h2
+                        class="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 mb-6 bg-gradient-to-r from-phk-blue to-blue-600 bg-clip-text text-transparent">
+                        Giá trị cốt lõi
+                    </h2>
+                    <p class="text-gray-600 text-xl md:text-2xl max-w-3xl mx-auto font-medium">
+                        Những giá trị định hướng mọi hoạt động của PHK Bookstore
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+
+                    <!-- Value 1 -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 to-white rounded-2xl p-8 border-2 border-blue-100 hover:border-phk-blue hover:shadow-2xl hover:-translate-y-2 transform transition-all duration-500"
+                        data-animation="scaleIn" data-delay="100">
+                        <div
+                            class="w-16 h-16 bg-phk-accent rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 group-hover:rotate-12 transform transition-all duration-500 shadow-lg">
+                            <svg class="w-8 h-8 text-phk-blue" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-gray-900 mb-3 text-center">Chất lượng</h4>
+                        <p class="text-gray-600 text-base leading-relaxed text-center">
+                            Chọn lọc kỹ lưỡng từng đầu sách, đảm bảo giá trị nội dung và chất lượng in ấn
+                        </p>
+                    </div>
+
+                    <!-- Value 2 -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 to-white rounded-2xl p-8 border-2 border-blue-100 hover:border-phk-blue hover:shadow-2xl hover:-translate-y-2 transform transition-all duration-500"
+                        data-animation="scaleIn" data-delay="200">
+                        <div
+                            class="w-16 h-16 bg-phk-accent rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 group-hover:rotate-12 transform transition-all duration-500 shadow-lg">
+                            <svg class="w-8 h-8 text-phk-blue" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-gray-900 mb-3 text-center">Tận tâm</h4>
+                        <p class="text-gray-600 text-base leading-relaxed text-center">
+                            Phục vụ khách hàng với sự nhiệt tình, chu đáo và luôn lắng nghe phản hồi
+                        </p>
+                    </div>
+
+                    <!-- Value 3 -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 to-white rounded-2xl p-8 border-2 border-blue-100 hover:border-phk-blue hover:shadow-2xl hover:-translate-y-2 transform transition-all duration-500"
+                        data-animation="scaleIn" data-delay="300">
+                        <div
+                            class="w-16 h-16 bg-phk-accent rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 group-hover:rotate-12 transform transition-all duration-500 shadow-lg">
+                            <svg class="w-8 h-8 text-phk-blue" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                                <path fill-rule="evenodd"
+                                    d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-gray-900 mb-3 text-center">Minh bạch</h4>
+                        <p class="text-gray-600 text-base leading-relaxed text-center">
+                            Thông tin rõ ràng về sản phẩm, giá cả và chính sách, không phí ẩn
+                        </p>
+                    </div>
+
+                    <!-- Value 4 -->
+                    <div class="scroll-reveal group bg-gradient-to-br from-blue-50 to-white rounded-2xl p-8 border-2 border-blue-100 hover:border-phk-blue hover:shadow-2xl hover:-translate-y-2 transform transition-all duration-500"
+                        data-animation="scaleIn" data-delay="400">
+                        <div
+                            class="w-16 h-16 bg-phk-accent rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 group-hover:rotate-12 transform transition-all duration-500 shadow-lg">
+                            <svg class="w-8 h-8 text-phk-blue" fill="currentColor" viewBox="0 0 20 20">
+                                <path
+                                    d="M2 10.5a1.5 1.5 0 113 0v6a1.5 1.5 0 01-3 0v-6zM6 10.333v5.43a2 2 0 001.106 1.79l.05.025A4 4 0 008.943 18h5.416a2 2 0 001.962-1.608l1.2-6A2 2 0 0015.56 8H12V4a2 2 0 00-2-2 1 1 0 00-1 1v.667a4 4 0 01-.8 2.4L6.8 7.933a4 4 0 00-.8 2.4z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-2xl font-black text-gray-900 mb-3 text-center">Trải nghiệm</h4>
+                        <p class="text-gray-600 text-base leading-relaxed text-center">
+                            Giao diện thân thiện, thanh toán dễ dàng, giao hàng nhanh chóng an toàn
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== FINAL CTA ==================== -->
+        <section
+            class="py-20 md:py-28 bg-gradient-to-r from-phk-blue via-blue-600 to-blue-500 text-white relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1),transparent_70%)]">
+            </div>
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 scroll-reveal"
+                data-animation="fadeInUp">
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6">Bắt đầu hành trình tri thức của bạn</h2>
+                <p class="text-xl md:text-2xl text-blue-100 mb-10 max-w-3xl mx-auto font-medium">
+                    Khám phá hàng ngàn đầu sách chất lượng, được chọn lọc kỹ lưỡng cho bạn
+                </p>
+                <a href="/catalog"
+                    class="inline-flex items-center space-x-3 px-12 py-6 bg-white text-phk-blue rounded-2xl shadow-2xl hover:shadow-blue-300/50 hover:scale-110 hover:-translate-y-2 transform transition-all duration-300 font-black text-xl group">
+                    <span>Khám phá sách ngay</span>
+                    <svg class="w-6 h-6 group-hover:translate-x-2 transition-transform duration-300" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                            d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-gray-300 py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-12 mb-12">
+
+                <!-- About -->
+                <div>
+                    <h3
+                        class="text-white font-black text-2xl mb-4 bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
+                        PHK Bookstore</h3>
+                    <p class="text-gray-400 leading-relaxed mb-4 text-lg font-semibold">
+                        Passion • Humanity • Knowledge
+                    </p>
+                    <p class="text-sm text-gray-500">
+                        Nhà sách trực tuyến uy tín, mang tri thức đến mọi người
+                    </p>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-4">Liên kết nhanh</h4>
+                    <ul class="space-y-3">
+                        <li><a href="/"
+                                class="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-300">→
+                                Trang chủ</a></li>
+                        <li><a href="/catalog"
+                                class="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-300">→
+                                Danh mục sách</a></li>
+                        <li><a href="/about"
+                                class="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-300">→
+                                Giới thiệu</a></li>
+                        <li><a href="/contact"
+                                class="text-gray-400 hover:text-white hover:translate-x-1 inline-block transition-all duration-300">→
+                                Liên hệ</a></li>
+                    </ul>
+                </div>
+
+                <!-- Social -->
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-4">Kết nối với chúng tôi</h4>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center hover:bg-phk-blue hover:scale-110 transform transition-all duration-300"
+                            aria-label="Facebook">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                            </svg>
+                        </a>
+                        <a href="#"
+                            class="w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center hover:bg-phk-blue hover:scale-110 transform transition-all duration-300"
+                            aria-label="Instagram">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                            </svg>
+                        </a>
+                        <a href="mailto:contact@phkbookstore.com"
+                            class="w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center hover:bg-phk-blue hover:scale-110 transform transition-all duration-300"
+                            aria-label="Email">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 text-center">
+                <p class="text-gray-500 text-sm">
+                    © 2025 PHK Bookstore — Passion • Humanity • Knowledge. All rights reserved.
+                </p>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ==================== SCROLL ANIMATION SCRIPT ==================== -->
+    <script>
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.scroll-reveal');
+
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            const revealPoint = 100;
+
+            revealElements.forEach((element) => {
+                const elementTop = element.getBoundingClientRect().top;
+
+                if (elementTop < windowHeight - revealPoint) {
+                    const animation = element.dataset.animation || 'fadeInUp';
+                    const delay = element.dataset.delay || 0;
+
+                    setTimeout(() => {
+                        element.classList.add('active', `animate-${animation}`);
+                    }, delay);
+                }
+            });
+        };
+
+        // Initial check
+        revealOnScroll();
+
+        // Check on scroll
+        window.addEventListener('scroll', revealOnScroll);
+
+        // Also trigger on page load
+        window.addEventListener('load', revealOnScroll);
+    </script>
+
+</body>
+
+</html>

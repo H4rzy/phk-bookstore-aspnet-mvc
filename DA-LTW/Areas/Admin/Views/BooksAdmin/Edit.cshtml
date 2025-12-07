@@ -1,0 +1,221 @@
+@model DA_LTW.Models.Book
+
+@{
+    ViewBag.Title = "Chỉnh sửa sách";
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý sách</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Chỉnh sửa</span>
+    </div>
+</div>
+
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Chỉnh sửa sách: @Model.Title</h1>
+
+    @using (Html.BeginForm("Edit", "BooksAdmin", FormMethod.Post, new { @class = "space-y-6" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.BookID)
+        @Html.ValidationSummary(true, "", new { @class = "bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4" })
+
+        <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <!-- Title -->
+            <div>
+                @Html.LabelFor(m => m.Title, new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextBoxFor(m => m.Title, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" })
+                @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-red-600 text-sm mt-1" })
+            </div>
+
+            <!-- ISBN -->
+            <div>
+                @Html.LabelFor(m => m.ISBN, new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextBoxFor(m => m.ISBN, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" })
+                @Html.ValidationMessageFor(m => m.ISBN, "", new { @class = "text-red-600 text-sm mt-1" })
+            </div>
+
+            <!-- Author, Category & Genre Row -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    @Html.LabelFor(m => m.AuthorID, "Tác giả", new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.DropDownList("AuthorID", (SelectList)ViewBag.AuthorID, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" })
+                </div>
+
+                <div>
+                    @Html.LabelFor(m => m.Stock, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.Stock, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent", type = "number" })
+                    @Html.ValidationMessageFor(m => m.Stock, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+            </div>
+
+            <!-- Publication Date -->
+            <div>
+                @Html.LabelFor(m => m.PublicationDate, new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextBoxFor(m => m.PublicationDate, "{0:yyyy-MM-dd}", new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent", type = "date" })
+                @Html.ValidationMessageFor(m => m.PublicationDate, "", new { @class = "text-red-600 text-sm mt-1" })
+            </div>
+
+            <!-- Image URL -->
+            <div>
+                @Html.LabelFor(m => m.Image, "URL hình ảnh", new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextBoxFor(m => m.Image, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" })
+                @Html.ValidationMessageFor(m => m.Image, "", new { @class = "text-red-600 text-sm mt-1" })
+            </div>
+
+            <!-- Description -->
+            <div>
+                @Html.LabelFor(m => m.Description, new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextAreaFor(m => m.Description, 5, 50, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" })
+                @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-red-600 text-sm mt-1" })
+            </div>
+        </div>
+
+        <!-- Discounts Section -->
+        <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-900">
+                    <i class="fas fa-percent text-red-500 mr-2"></i>Khuyến mãi cho sách này
+                </h3>
+                <a href="@Url.Action("Create", "DiscountsAdmin", new { bookId = Model.BookID })" 
+                   class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition text-sm">
+                    <i class="fas fa-plus mr-2"></i>Thêm khuyến mãi mới
+                </a>
+            </div>
+
+            @* Section to select available discounts *@
+            @if (ViewBag.AvailableDiscounts != null && ((SelectList)ViewBag.AvailableDiscounts).Any())
+            {
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                    <h4 class="text-md font-semibold text-blue-900 mb-3">
+                        <i class="fas fa-tags mr-2"></i>Chọn khuyến mãi có sẵn để gán cho sách này
+                    </h4>
+                    <p class="text-blue-800 text-sm mb-3">
+                        Đây là các khuyến mãi chung chưa được gán cho sách nào. Chọn một để áp dụng cho sách này.
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <label class="text-blue-900 font-medium">Giảm giá:</label>
+                        @Html.DropDownList("selectedDiscountId", (SelectList)ViewBag.AvailableDiscounts, 
+                            "-- Chọn mức giảm giá --", 
+                            new { @class = "flex-1 px-4 py-2 border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white" })
+                        <span class="text-blue-700 font-semibold">%</span>
+                    </div>
+                    <p class="text-blue-700 text-xs mt-2">
+                        <i class="fas fa-info-circle mr-1"></i>Sau khi lưu, khuyến mãi này sẽ được gán cho sách và không còn xuất hiện trong danh sách này nữa.
+                    </p>
+                </div>
+            }
+
+            @if (ViewBag.Discounts != null && ((List<DA_LTW.Models.Discount>)ViewBag.Discounts).Any())
+            {
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Giảm giá</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ngày bắt đầu</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ngày kết thúc</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Trạng thái</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            @foreach (var discount in (List<DA_LTW.Models.Discount>)ViewBag.Discounts)
+                            {
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-4 py-3">
+                                        <span class="text-2xl font-bold text-red-600">@discount.DiscountPercent%</span>
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-600">
+                                        @discount.StartDate.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="px-4 py-3 text-sm text-gray-600">
+                                        @discount.EndDate.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        @if (discount.IsCurrentlyValid)
+                                        {
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                                <i class="fas fa-check-circle mr-1"></i>Đang áp dụng
+                                            </span>
+                                        }
+                                        else if (!discount.IsActive)
+                                        {
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                                                <i class="fas fa-ban mr-1"></i>Đã tắt
+                                            </span>
+                                        }
+                                        else if (DateTime.Now < discount.StartDate)
+                                        {
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                                <i class="fas fa-clock mr-1"></i>Chưa bắt đầu
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                                <i class="fas fa-times-circle mr-1"></i>Hết hạn
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex space-x-2">
+                                            <a href="@Url.Action("Edit", "DiscountsAdmin", new { id = discount.DiscountID })" 
+                                               class="text-blue-600 hover:text-blue-800" 
+                                               title="Chỉnh sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="@Url.Action("Delete", "DiscountsAdmin", new { id = discount.DiscountID })" 
+                                               class="text-red-600 hover:text-red-800" 
+                                               title="Xóa">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded mt-4">
+                    <p class="text-blue-800 text-sm">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <strong>Lưu ý:</strong> Chỉ có thể có 1 khuyến mãi hoạt động tại một thời điểm. Nếu có nhiều khuyến mãi trùng thời gian, chỉ khuyến mãi đầu tiên sẽ được áp dụng.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-tags text-4xl mb-3"></i>
+                    <p>Sách này chưa có khuyến mãi nào</p>
+                    <p class="text-sm mt-2">Click nút "Thêm khuyến mãi mới" để tạo khuyến mãi cho sách này</p>
+                </div>
+            }
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <!-- Buttons -->
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold">
+                    <i class="fas fa-save mr-2"></i>Cập nhật
+                </button>
+                <a href="@Url.Action("Index")" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                    <i class="fas fa-times mr-2"></i>Hủy
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+}

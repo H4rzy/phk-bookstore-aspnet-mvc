@@ -1,0 +1,657 @@
+@model IEnumerable<DA_LTW.Models.Book>
+
+@{
+    ViewBag.Title = "Danh sách sách";
+}
+
+<style>
+    /* Improved Select Dropdown Styling */
+    #genreId,
+    #categoryId {
+        font-weight: 500;
+        color: #1F2937;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    #genreId:hover,
+    #categoryId:hover {
+        border-color: #6366F1 !important;
+        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
+    }
+    
+    #genreId:focus,
+    #categoryId:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1), 0 2px 6px rgba(99, 102, 241, 0.2);
+        border-color: #6366F1 !important;
+    }
+    
+    /* Detail Button Animation */
+    .detail-btn-animated {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .detail-btn-animated::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+        transition: left 0.5s ease-in-out;
+        z-index: 0;
+        pointer-events: none;
+    }
+    
+    .detail-btn-animated:hover::before {
+        left: 100%;
+    }
+    
+    /* Ensure button text stays above the swipe */
+    .detail-btn-animated > * {
+        position: relative;
+        z-index: 1;
+    }
+</style>
+
+<!-- Sticky Filter Section -->
+<div class="sticky top-0 z-30 bg-white shadow-md mb-8">
+    @using (Html.BeginForm("Index", "Books", FormMethod.Get, new { @class = "px-6 py-4", id = "filterForm" }))
+    {
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
+            <!-- Price Range Slider -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-dollar-sign mr-1"></i> Khoảng giá
+                </label>
+                <div class="px-2">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-xs font-semibold text-blue-600" id="minPriceLabel">0đ</span>
+                        <span class="text-xs font-semibold text-blue-600" id="maxPriceLabel">500,000đ</span>
+                    </div>
+                    <div class="relative h-2 bg-gray-200 rounded-full mb-2">
+                        <div id="priceRangeBar" class="absolute h-full bg-blue-500 rounded-full"></div>
+                        <input type="range" id="minPrice" name="minPrice" min="0" max="500000" step="10000" 
+                               value="@(ViewBag.MinPrice ?? 0)" 
+                               class="price-slider absolute w-full h-2 appearance-none bg-transparent pointer-events-none">
+                        <input type="range" id="maxPrice" name="maxPrice" min="0" max="500000" step="10000" 
+                               value="@(ViewBag.MaxPrice ?? 500000)" 
+                               class="price-slider absolute w-full h-2 appearance-none bg-transparent pointer-events-none">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Genre Dropdown with Icon -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-layer-group mr-1 text-purple-600"></i> Thể loại
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("genreId", 
+                        (SelectList)ViewBag.Genres, 
+                        "-- Chọn thể loại --",
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition appearance-none bg-white cursor-pointer hover:border-purple-400", id = "genreId" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category Dropdown with Icon -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-tag mr-1 text-blue-600"></i> Danh mục
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("categoryId", 
+                        (SelectList)ViewBag.Categories, 
+                        "-- Chọn danh mục --", 
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none bg-white cursor-pointer hover:border-blue-400", id = "categoryId" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <!-- Author Autocomplete -->
+            <div class="relative">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tác giả</label>
+                <input type="text" 
+                       id="authorSearch" 
+                       name="authorSearch"
+                       value="@ViewBag.CurrentAuthorName"
+                       placeholder="Nhập tên tác giả..."
+                       autocomplete="off"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"/>
+                <input type="hidden" id="authorId" name="authorId" value="@ViewBag.CurrentAuthor" />
+                
+                <!-- Author Suggestions Dropdown -->
+                <div id="authorSuggestions" 
+                     class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-60 overflow-y-auto z-[60]">
+                </div>
+            </div>
+            
+            <!-- Sale Filter Button -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2 invisible">Filter</label>
+                <input type="hidden" id="onSaleHidden" name="onSale" value="@(ViewBag.OnSale == true ? "true" : "")" />
+                <button type="button" id="saleFilterBtn" class="w-full @(ViewBag.OnSale == true ? "bg-red-600 text-white" : "bg-transparent border-2 border-red-600 text-red-600 hover:bg-red-50") px-4 py-2.5 rounded-lg transition font-medium flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <i class="fas fa-fire"></i>
+                    <span class="text-sm">Giảm giá</span>
+                </button>
+            </div>
+            
+            <!-- Filter Button -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2 invisible">Filter</label>
+                <button type="submit" class="w-full bg-blue-500 text-white px-4 py-2.5 rounded-lg hover:bg-blue-600 transition font-medium flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <i class="fas fa-filter"></i>
+                    <span class="text-sm">Lọc</span>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Sort Bar -->
+<div class="mb-6 flex justify-between items-center">
+    <div class="text-gray-600">
+        <span class="font-semibold">@ViewBag.TotalBooks</span> sách
+    </div>
+    
+    <div class="flex items-center gap-3">
+        <label class="text-sm font-medium text-gray-700">
+            <i class="fas fa-sort mr-1"></i>Sắp xếp:
+        </label>
+        <select id="sortBy" name="sortBy" onchange="applySorting(this.value)" 
+                class="px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none bg-white cursor-pointer hover:border-blue-400">
+            <option value="title_asc" @(ViewBag.CurrentSort == "title_asc" ? "selected" : "")>Tên A-Z</option>
+            <option value="title_desc" @(ViewBag.CurrentSort == "title_desc" ? "selected" : "")>Tên Z-A</option>
+            <option value="price_asc" @(ViewBag.CurrentSort == "price_asc" ? "selected" : "")>Giá thấp đến cao</option>
+            <option value="price_desc" @(ViewBag.CurrentSort == "price_desc" ? "selected" : "")>Giá cao đến thấp</option>
+            <option value="newest" @(ViewBag.CurrentSort == "newest" ? "selected" : "")>Mới nhất</option>
+        </select>
+    </div>
+</div>
+
+<!-- Books Grid -->
+@if (!Model.Any())
+{
+    <div class="text-center py-16">
+        <i class="fas fa-book-open text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-xl mb-6">Không tìm thấy sách nào phù hợp.</p>
+        <a href="@Url.Action("Index")" class="inline-block bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-medium">
+            Xem tất cả sách
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        @foreach (var item in Model)
+        {
+            var priceInfoDict = ViewBag.PriceInfo as Dictionary<int, DA_LTW.Helpers.BookPriceInfo>;
+            var priceInfo = priceInfoDict != null && priceInfoDict.ContainsKey(item.BookID) ? priceInfoDict[item.BookID] : null;
+            var hasDiscount = priceInfo != null && priceInfo.HasDiscount;
+            
+            
+            <a href="@Url.Action("Details", "Books", new { id = item.BookID })" 
+               class="block bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 h-full group hover:shadow-xl hover:ring-2 hover:ring-blue-500 hover:ring-offset-2 no-underline">
+                <!-- Book Image -->
+                <div class="relative pb-[133%] overflow-hidden bg-gray-100">
+                    <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                         alt="@item.Title" 
+                         class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    
+                    @if (hasDiscount && priceInfo.DiscountPercent.HasValue)
+                    {
+                        <!-- Discount Badge -->
+                        <div class="absolute top-2 right-2 z-10">
+                            <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-2 py-1 rounded-lg shadow-lg">
+                                <span class="text-xs font-bold">-@priceInfo.DiscountPercent%</span>
+                            </div>
+                        </div>
+                    }
+                    
+                    @{
+                        var newestBookIds = ViewBag.NewestBookIds as List<int>;
+                        var isNew = newestBookIds != null && newestBookIds.Contains(item.BookID);
+                    }
+                    
+                    @if (isNew)
+                    {
+                        <!-- NEW Badge -->
+                        <div class="absolute top-2 left-2 z-10">
+                            <div class="bg-gradient-to-br from-green-500 to-emerald-600 text-white px-2 py-1 rounded-lg shadow-lg">
+                                <span class="text-xs font-bold">NEW</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <!-- Book Info -->
+                <div class="p-4 flex flex-col">
+                    <!-- Title -->
+                    <h3 class="text-base font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-600 transition" title="@item.Title">
+                        @item.Title
+                    </h3>
+                    
+                    <!-- Author -->
+                    <p class="text-sm text-gray-600 mb-3">
+                        <i class="fas fa-user-edit mr-1"></i>@(item.Author != null ? item.Author.Name : "Chưa có tác giả")
+                    </p>
+                    
+                    <!-- Genre & Category Badges -->
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        @if (item.Genre != null)
+                        {
+                            <span class="inline-block bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                                <i class="fas fa-layer-group mr-1"></i>@item.Genre.Name
+                            </span>
+                        }
+                        @if (item.Category != null)
+                        {
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                                <i class="fas fa-tag mr-1"></i>@item.Category.Name
+                            </span>
+                        }
+                    </div>
+                    
+                    <!-- Price with Discount -->
+                    @if (hasDiscount)
+                    {
+                        <div class="mb-3">
+                            <div class="text-xs text-gray-400 line-through mb-1">
+                                @priceInfo.OriginalPrice.ToString("N0")đ
+                            </div>
+                            <div class="text-base font-bold text-red-600 group-hover:text-red-700 transition">
+                                @priceInfo.FinalPrice.ToString("N0")đ
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-3" style="margin-top: 19px;">
+                            <span class="text-base font-bold text-blue-600 group-hover:text-blue-700 transition">
+                                @item.Price.ToString("N0") ₫
+                            </span>
+                        </div>
+                    }
+                    
+                    <!-- Detail Button -->
+                    <span class="detail-btn-animated w-full bg-white border border-gray-300 text-gray-700 font-medium py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-sm flex items-center justify-center">
+                        <i class="fas fa-chevron-right text-xs mr-2"></i>
+                        Chi tiết
+                    </span>
+                </div>
+            </a>
+        }
+    </div>
+}
+
+<!-- Pagination -->
+@if (ViewBag.TotalPages > 1)
+{
+    <div class="flex justify-center items-center mt-12 space-x-2">
+        @{
+            int currentPage = ViewBag.CurrentPage;
+            int totalPages = ViewBag.TotalPages;
+            
+            // Build route values
+            var routeValues = new System.Web.Routing.RouteValueDictionary();
+            if (!string.IsNullOrEmpty(Request.QueryString["searchString"]))
+            {
+                routeValues["searchString"] = Request.QueryString["searchString"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["categoryId"]))
+            {
+                routeValues["categoryId"] = Request.QueryString["categoryId"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["authorId"]))
+            {
+                routeValues["authorId"] = Request.QueryString["authorId"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["genreId"]))
+            {
+                routeValues["genreId"] = Request.QueryString["genreId"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["minPrice"]))
+            {
+                routeValues["minPrice"] = Request.QueryString["minPrice"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["maxPrice"]))
+            {
+                routeValues["maxPrice"] = Request.QueryString["maxPrice"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["onSale"]))
+            {
+                routeValues["onSale"] = Request.QueryString["onSale"];
+            }
+            if (!string.IsNullOrEmpty(Request.QueryString["sortBy"]))
+            {
+                routeValues["sortBy"] = Request.QueryString["sortBy"];
+            }
+        }
+        
+        <!-- First & Previous Buttons -->
+        @if (currentPage > 1)
+        {
+            var firstRouteValues = new System.Web.Routing.RouteValueDictionary(routeValues);
+            firstRouteValues["page"] = 1;
+            <a href="@Url.Action("Index", firstRouteValues)" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+            
+            var prevRouteValues = new System.Web.Routing.RouteValueDictionary(routeValues);
+            prevRouteValues["page"] = currentPage - 1;
+            <a href="@Url.Action("Index", prevRouteValues)" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        }
+        
+        <!-- Page Numbers -->
+        @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+        {
+            if (i == currentPage)
+            {
+                <span class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold">@i</span>
+            }
+            else
+            {
+                var pageRouteValues = new System.Web.Routing.RouteValueDictionary(routeValues);
+                pageRouteValues["page"] = i;
+                <a href="@Url.Action("Index", pageRouteValues)" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    @i
+                </a>
+            }
+        }
+        
+        <!-- Next & Last Buttons -->
+        @if (currentPage < totalPages)
+        {
+            var nextRouteValues = new System.Web.Routing.RouteValueDictionary(routeValues);
+            nextRouteValues["page"] = currentPage + 1;
+            <a href="@Url.Action("Index", nextRouteValues)" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-angle-right"></i>
+            </a>
+            
+            var lastRouteValues = new System.Web.Routing.RouteValueDictionary(routeValues);
+            lastRouteValues["page"] = totalPages;
+            <a href="@Url.Action("Index", lastRouteValues)" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        }
+    </div>
+    
+    <p class="text-center text-gray-500 text-sm mt-4">
+        Trang @currentPage / @totalPages
+    </p>
+}
+else
+{
+    <!-- Results Count when only 1 page -->
+    <div class="mt-8 text-center text-gray-600">
+        <p>Hiển thị @Model.Count() sách</p>
+    </div>
+}
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed top-20 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300">
+    <div class="flex items-center">
+        <i class="fas fa-check-circle text-2xl mr-3"></i>
+        <div>
+            <div class="font-semibold" id="toast-message">Thành công!</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Apply sorting while preserving filters
+        function applySorting(sortValue) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('sortBy', sortValue);
+            url.searchParams.set('page', '1'); // Reset to first page
+            window.location.href = url.toString();
+        }
+
+        function addToCart(bookId, bookTitle) {
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Carts")',
+                type: 'POST',
+                data: {
+                    bookId: bookId,
+                    quantity: 1,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        showToast(response.message);
+                        updateCartCount(response.cartCount);
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                },
+                error: function() {
+                    showToast('Có lỗi xảy ra. Vui lòng thử lại!', 'error');
+                }
+            });
+        }
+
+        // Sale Filter Button Toggle
+        const saleFilterBtn = document.getElementById('saleFilterBtn');
+        const onSaleHidden = document.getElementById('onSaleHidden');
+        const filterForm = document.getElementById('filterForm');
+
+        if (saleFilterBtn) {
+            saleFilterBtn.addEventListener('click', function() {
+                if (onSaleHidden.value === 'true') {
+                    // Currently active, so toggle off
+                    onSaleHidden.value = '';
+                    this.classList.remove('bg-red-600', 'text-white');
+                    this.classList.add('bg-transparent', 'border-2', 'border-red-600', 'text-red-600', 'hover:bg-red-50');
+                } else {
+                    // Currently inactive, so toggle on
+                    onSaleHidden.value = 'true';
+                    this.classList.remove('bg-transparent', 'border-2', 'border-red-600', 'text-red-600', 'hover:bg-red-50');
+                    this.classList.add('bg-red-600', 'text-white');
+                }
+                // Submit the form
+                filterForm.submit();
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toast.className = 'fixed top-20 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+            } else {
+                toast.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+            }
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(function() {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function updateCartCount(count) {
+            const cartBadge = document.querySelector('.fa-shopping-cart').parentElement.querySelector('span');
+            if (count > 0) {
+                if (cartBadge) {
+                    cartBadge.textContent = count;
+                } else {
+                    const cartIcon = document.querySelector('.fa-shopping-cart').parentElement;
+                    const badge = document.createElement('span');
+                    badge.className = 'absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center';
+                    badge.textContent = count;
+                    cartIcon.appendChild(badge);
+                }
+            }
+        }
+
+        // Price Range Slider Logic
+        const minPriceSlider = document.getElementById('minPrice');
+        const maxPriceSlider = document.getElementById('maxPrice');
+        const minPriceLabel = document.getElementById('minPriceLabel');
+        const maxPriceLabel = document.getElementById('maxPriceLabel');
+        const priceRangeBar = document.getElementById('priceRangeBar');
+
+        function updatePriceRange() {
+            let minVal = parseInt(minPriceSlider.value);
+            let maxVal = parseInt(maxPriceSlider.value);
+            
+            // Ensure min is always less than max
+            if (minVal >= maxVal) {
+                if (event.target.id === 'minPrice') {
+                    minVal = maxVal - 10000;
+                    minPriceSlider.value = minVal;
+                } else {
+                    maxVal = minVal + 10000;
+                    maxPriceSlider.value = maxVal;
+                }
+            }
+            
+            // Update labels
+            minPriceLabel.textContent = minVal.toLocaleString('vi-VN') + 'đ';
+            maxPriceLabel.textContent = maxVal.toLocaleString('vi-VN') + 'đ';
+            
+            // Update range bar
+            const percent1 = (minVal / 500000) * 100;
+            const percent2 = (maxVal / 500000) * 100;
+            priceRangeBar.style.left = percent1 + '%';
+            priceRangeBar.style.right = (100 - percent2) + '%';
+        }
+
+        if (minPriceSlider && maxPriceSlider) {
+            minPriceSlider.addEventListener('input', updatePriceRange);
+            maxPriceSlider.addEventListener('input', updatePriceRange);
+            updatePriceRange(); // Initial update
+        }
+
+        // Genre Change Handler - Update Categories and Reset Author
+        const genreDropdown = document.getElementById('genreId');
+        const categoryDropdown = document.getElementById('categoryId');
+
+        if (genreDropdown) {
+            genreDropdown.addEventListener('change', function() {
+                const selectedGenreId = this.value;
+                
+                // Update category dropdown based on selected genre
+                updateCategoryDropdown(selectedGenreId);
+                
+                // Clear author field when genre changes
+                if (authorSearch) {
+                    authorSearch.value = '';
+                    authorId.value = '';
+                    authorSuggestions.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateCategoryDropdown(genreId) {
+            if (!genreId) {
+                // If no genre selected, fetch all categories
+                genreId = '';
+            }
+            
+            fetch(`@Url.Action("GetCategoriesByGenre", "Books")?genreId=${genreId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Clear existing options
+                        categoryDropdown.innerHTML = '<option value="">Tất cả danh mục</option>';
+                        
+                        // Add filtered categories
+                        data.results.forEach(category => {
+                            const option = document.createElement('option');
+                            option.value = category.id;
+                            option.textContent = category.name;
+                            categoryDropdown.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching categories:', error);
+                });
+        }
+
+        // Author Autocomplete
+        const authorSearch = document.getElementById('authorSearch');
+        const authorId = document.getElementById('authorId');
+        const authorSuggestions = document.getElementById('authorSuggestions');
+
+        let authorDebounceTimer;
+
+        if (authorSearch) {
+            authorSearch.addEventListener('input', function() {
+                clearTimeout(authorDebounceTimer);
+                const query = this.value.trim();
+                
+                if (query.length < 2) {
+                    authorSuggestions.classList.add('hidden');
+                    authorId.value = ''; // Clear hidden field
+                    return;
+                }
+                
+                authorDebounceTimer = setTimeout(() => {
+                    const selectedGenreId = genreDropdown ? genreDropdown.value : '';
+                    let url = `@Url.Action("AuthorSuggestions", "Books")?query=${encodeURIComponent(query)}`;
+                    
+                    if (selectedGenreId) {
+                        url += `&genreId=${selectedGenreId}`;
+                    }
+                    
+                    fetch(url)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success && data.results.length > 0) {
+                                showAuthorSuggestions(data.results);
+                            } else {
+                                authorSuggestions.classList.add('hidden');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error fetching author suggestions:', error);
+                            authorSuggestions.classList.add('hidden');
+                        });
+                }, 300);
+            });
+
+            function showAuthorSuggestions(authors) {
+                authorSuggestions.innerHTML = authors.map(author => `
+                    <div class="author-suggestion px-4 py-2 hover:bg-gray-100 cursor-pointer border-b last:border-b-0"
+                         data-id="${author.id}"
+                         data-name="${author.name}">
+                        <span class="text-gray-800">${author.name}</span>
+                    </div>
+                `).join('');
+                
+                authorSuggestions.classList.remove('hidden');
+                
+                // Add click handlers
+                document.querySelectorAll('.author-suggestion').forEach(item => {
+                    item.addEventListener('click', function() {
+                        authorSearch.value = this.dataset.name;
+                        authorId.value = this.dataset.id;
+                        authorSuggestions.classList.add('hidden');
+                    });
+                });
+            }
+
+            // Hide suggestions when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!authorSearch.contains(e.target) && !authorSuggestions.contains(e.target)) {
+                    authorSuggestions.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+}

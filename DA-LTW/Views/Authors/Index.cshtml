@@ -1,0 +1,396 @@
+@model IEnumerable<DA_LTW.Models.Author>
+
+@{
+    ViewBag.Title = "Danh sách tác giả";
+}
+
+<style>
+    /* Author Card Hover Effects */
+    .author-card {
+        transition: all 0.3s ease;
+    }
+    
+    .author-card:hover {
+        transform: translateY(-8px);
+    }
+    
+    .author-image-container {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .author-image-container img {
+        transition: transform 0.3s ease;
+    }
+    
+    .author-card:hover .author-image-container img {
+        transform: scale(1.1);
+    }
+    
+    /* Biography text clamp */
+    .bio-clamp {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    /* Pagination */
+    .page-btn.active {
+        background: linear-gradient(to right, #2563eb, #3b82f6);
+        color: white;
+        border-color: #2563eb;
+    }
+</style>
+
+<!-- Breadcrumb -->
+<div class="mb-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-600 py-4 px-6 rounded-lg shadow-sm">
+    <nav class="flex items-center flex-wrap gap-2 text-sm">
+        <a href="@Url.Action("Index", "Home")" 
+           class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200 hover:underline decoration-2 underline-offset-4">
+            <i class="fas fa-home"></i>
+            <span>Trang chủ</span>
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 text-xs"></i>
+        <span class="text-gray-800 font-semibold">Tác giả</span>
+    </nav>
+</div>
+
+<!-- Page Header Banner -->
+<div class="mb-0">
+    <div class="w-full">
+        <img src="@Url.Content("~/images/AB.png")" alt="Tác giả" class="w-full h-auto object-contain" />
+    </div>
+</div>
+
+<!-- Sort and Filter Bar -->
+<div class="mb-6 bg-white rounded-b-lg shadow-md p-4 -mt-1">
+    <div class="flex flex-col gap-4">
+        <!-- Top Row: Search -->
+        <div class="w-full">
+            <div class="relative">
+                <input type="text" 
+                       id="searchInput" 
+                       placeholder="Tìm kiếm tác giả..." 
+                       class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            </div>
+        </div>
+        
+        <!-- Bottom Row: Count and Sort -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <!-- Author Count -->
+            <div class="flex items-center gap-2">
+                <i class="fas fa-users text-blue-600"></i>
+                <span class="text-gray-700 font-medium">Hiển thị:</span>
+                <span id="visibleCount" class="text-blue-600 font-bold text-lg">@Math.Min(20, Model.Count())</span>
+                <span class="text-gray-600">/ @Model.Count() tác giả</span>
+            </div>
+            
+            <!-- Sort Options -->
+            <div class="flex items-center gap-3">
+                <label class="text-gray-700 font-medium flex items-center gap-2">
+                    <i class="fas fa-sort text-gray-500"></i>
+                    Sắp xếp:
+                </label>
+                <select id="sortSelect" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-700 cursor-pointer transition-all">
+                    <option value="name-asc">Tên (A-Z)</option>
+                    <option value="name-desc">Tên (Z-A)</option>
+                    <option value="books-desc">Nhiều sách nhất</option>
+                    <option value="books-asc">Ít sách nhất</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Authors Grid -->
+@if (!Model.Any())
+{
+    <div class="text-center py-16">
+        <i class="fas fa-user-slash text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-xl mb-6">Chưa có tác giả nào trong hệ thống.</p>
+        @if (User.IsInRole("Admin"))
+        {
+            <a href="@Url.Action("Create", "AuthorsAdmin", new { area = "Admin" })" class="inline-block bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-medium">
+                <i class="fas fa-plus mr-2"></i>Thêm tác giả mới
+            </a>
+        }
+    </div>
+}
+else
+{
+    <div id="authorsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        @{
+            var authorBookCounts = ViewBag.AuthorBookCounts as Dictionary<int, int>;
+        }
+        
+        @foreach (var author in Model)
+        {
+            var bookCount = authorBookCounts != null && authorBookCounts.ContainsKey(author.AuthorID) 
+                ? authorBookCounts[author.AuthorID] 
+                : 0;
+            
+            <a href="@Url.Action("Details", "Authors", new { id = author.AuthorID })" 
+               class="author-card block bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl hover:ring-2 hover:ring-blue-500 hover:ring-offset-2 no-underline">
+                
+                <!-- Author Image -->
+                <div class="author-image-container relative pb-[100%] bg-gradient-to-br from-blue-100 to-purple-100">
+                    @if (!string.IsNullOrEmpty(author.Image))
+                    {
+                        <img src="@author.Image" 
+                             alt="@author.Name" 
+                             class="absolute inset-0 w-full h-full object-cover" />
+                    }
+                    else
+                    {
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i class="fas fa-user text-gray-300 text-6xl"></i>
+                        </div>
+                    }
+                    
+                    <!-- Book Count Badge -->
+                    @if (bookCount > 0)
+                    {
+                        <div class="absolute top-3 right-3 z-10">
+                            <div class="bg-gradient-to-br from-blue-600 to-purple-700 text-white px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+                                <i class="fas fa-book text-xs"></i>
+                                <span class="text-sm font-bold">@bookCount</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <!-- Author Info -->
+                <div class="p-5">
+                    <!-- Name -->
+                    <h3 class="text-lg font-bold text-gray-800 mb-2 hover:text-blue-600 transition line-clamp-2" title="@author.Name">
+                        @author.Name
+                    </h3>
+                    
+                    <!-- Biography -->
+                    @if (!string.IsNullOrEmpty(author.Biography))
+                    {
+                        <p class="text-sm text-gray-600 mb-3 bio-clamp" title="@author.Biography">
+                            @author.Biography
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-sm text-gray-400 italic mb-3">
+                            Chưa có tiểu sử
+                        </p>
+                    }
+                    
+                    <!-- Footer -->
+                    <div class="pt-3 border-t border-gray-200">
+                        @if (bookCount > 0)
+                        {
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600">
+                                    <i class="fas fa-book-open mr-1 text-blue-500"></i>
+                                    @bookCount @(bookCount == 1 ? "tác phẩm" : "tác phẩm")
+                                </span>
+                                <span class="text-blue-600 font-medium group-hover:translate-x-1 transition-transform inline-flex items-center">
+                                    Chi tiết
+                                    <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-sm text-gray-400 text-center">
+                                <i class="fas fa-exclamation-circle mr-1"></i>
+                                Chưa có tác phẩm nào
+                            </div>
+                        }
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+    
+    <!-- Pagination -->
+    <div id="pagination" class="mt-10 flex flex-col items-center gap-4">
+        <!-- Page Info -->
+        <div class="text-gray-600 text-sm">
+            Trang <span id="currentPageDisplay" class="font-bold text-blue-600">1</span> / <span id="totalPagesDisplay" class="font-bold">1</span>
+        </div>
+        
+        <!-- Pagination Buttons -->
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+            <button id="firstPage" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700">
+                <i class="fas fa-angle-double-left"></i>
+            </button>
+            <button id="prevPage" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700">
+                <i class="fas fa-angle-left"></i>
+            </button>
+            
+            <div id="pageNumbers" class="flex gap-2">
+                <!-- Page numbers will be inserted here by JavaScript -->
+            </div>
+            
+            <button id="nextPage" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700">
+                <i class="fas fa-angle-right"></i>
+            </button>
+            <button id="lastPage" class="px-3 py-2 border border-gray-300 rounded-lg hover:bg-blue-500 hover:text-white hover:border-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700">
+                <i class="fas fa-angle-double-right"></i>
+            </button>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const sortSelect = document.getElementById('sortSelect');
+            const gridContainer = document.getElementById('authorsGrid');
+            const visibleCount = document.getElementById('visibleCount');
+            
+            // Pagination variables
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            let allCards = [];
+            let filteredCards = [];
+            
+            // Get all cards
+            if (gridContainer) {
+                allCards = Array.from(gridContainer.children);
+                filteredCards = [...allCards];
+                
+                // Initial pagination
+                updatePagination();
+            }
+            
+            // Update visible count
+            function updateVisibleCount() {
+                visibleCount.textContent = filteredCards.length;
+            }
+            
+            // Pagination functions
+            function updatePagination() {
+                const totalPages = Math.ceil(filteredCards.length / itemsPerPage);
+                const start = (currentPage - 1) * itemsPerPage;
+                const end = start + itemsPerPage;
+                
+                // Hide all cards
+                allCards.forEach(card => card.style.display = 'none');
+                
+                // Show only current page cards
+                filteredCards.slice(start, end).forEach(card => {
+                    card.style.display = '';
+                    // Fade in animation
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 10);
+                });
+                
+                // Update pagination controls
+                document.getElementById('currentPageDisplay').textContent = filteredCards.length > 0 ? currentPage : 0;
+                document.getElementById('totalPagesDisplay').textContent = totalPages || 1;
+                
+                // Update visible count to show current page count
+                const showing = Math.min(end, filteredCards.length) - start;
+                visibleCount.textContent = showing;
+                
+                // Update buttons
+                document.getElementById('firstPage').disabled = currentPage === 1;
+                document.getElementById('prevPage').disabled = currentPage === 1;
+                document.getElementById('nextPage').disabled = currentPage === totalPages || totalPages === 0;
+                document.getElementById('lastPage').disabled = currentPage === totalPages || totalPages === 0;
+                
+                // Create page numbers
+                createPageNumbers(totalPages);
+                
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            
+            function createPageNumbers(totalPages) {
+                const pageNumbers = document.getElementById('pageNumbers');
+                pageNumbers.innerHTML = '';
+                
+                // Show max 5 page numbers
+                let startPage = Math.max(1, currentPage - 2);
+                let endPage = Math.min(totalPages, startPage + 4);
+                
+                if (endPage - startPage < 4) {
+                    startPage = Math.max(1, endPage - 4);
+                }
+                
+                for (let i = startPage; i <= endPage; i++) {
+                    const btn = document.createElement('button');
+                    btn.textContent = i;
+                    btn.className = `page-btn px-3 py-2 border border-gray-300 rounded-lg transition-all ${i === currentPage ? 'active' : 'hover:bg-blue-500 hover:text-white hover:border-blue-500'}`;
+                    btn.onclick = () => goToPage(i);
+                    pageNumbers.appendChild(btn);
+                }
+            }
+            
+            function goToPage(page) {
+                currentPage = page;
+                updatePagination();
+            }
+            
+            // Page navigation
+            document.getElementById('firstPage').onclick = () => goToPage(1);
+            document.getElementById('prevPage').onclick = () => goToPage(Math.max(1, currentPage - 1));
+            document.getElementById('nextPage').onclick = () => goToPage(Math.min(Math.ceil(filteredCards.length / itemsPerPage), currentPage + 1));
+            document.getElementById('lastPage').onclick = () => goToPage(Math.ceil(filteredCards.length / itemsPerPage));
+            
+            // Search functionality
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase().trim();
+                    
+                    if (searchTerm === '') {
+                        filteredCards = [...allCards];
+                    } else {
+                        filteredCards = allCards.filter(card => {
+                            const authorName = card.querySelector('h3').textContent.toLowerCase();
+                            return authorName.includes(searchTerm);
+                        });
+                    }
+                    
+                    currentPage = 1;
+                    updateVisibleCount();
+                    updatePagination();
+                });
+            }
+            
+            // Sort functionality
+            if (sortSelect) {
+                sortSelect.addEventListener('change', function() {
+                    const sortValue = this.value;
+                    
+                    filteredCards.sort((a, b) => {
+                        const nameA = a.querySelector('h3').textContent.trim();
+                        const nameB = b.querySelector('h3').textContent.trim();
+                        const booksA = parseInt(a.querySelector('.bg-gradient-to-br span')?.textContent || '0');
+                        const booksB = parseInt(b.querySelector('.bg-gradient-to-br span')?.textContent || '0');
+                        
+                        switch(sortValue) {
+                            case 'name-asc':
+                                return nameA.localeCompare(nameB, 'vi');
+                            case 'name-desc':
+                                return nameB.localeCompare(nameA, 'vi');
+                            case 'books-desc':
+                                return booksB - booksA;
+                            case 'books-asc':
+                                return booksA - booksB;
+                            default:
+                                return 0;
+                        }
+                    });
+                    
+                    updatePagination();
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,160 @@
+@{
+    ViewBag.Title = "Thành viên - PHK Bookstore";
+}
+
+@section styles {
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        table {
+            background: white;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .member-name {
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .leader-badge {
+            color: #9333ea;
+            font-weight: bold;
+        }
+    </style>
+}
+
+<div class="container mx-auto px-4 py-12">
+    <div class="bg-white rounded-lg shadow-2xl p-8">
+        <h1 class="text-4xl font-bold text-center mb-2 text-gray-900">Phân công công việc - PHK Bookstore</h1>
+        <p class="text-center text-gray-600 mb-8">Dự án Nhà Sách Trực Tuyến</p>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-gray-300">
+                <thead>
+                    <tr>
+                        <th class="border border-gray-300 px-4 py-3 text-left">Thành viên</th>
+                        <th class="border border-gray-300 px-4 py-3 text-left">Vai trò</th>
+                        <th class="border border-gray-300 px-4 py-3 text-left">Công việc</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Nguyễn Duy Phát -->
+                    <tr class="hover:bg-purple-50">
+                        <td class="border border-gray-300 px-4 py-3 align-top">
+                            <div class="member-name">Nguyễn Duy Phát</div>
+                            <div class="leader-badge">👑 Nhóm trưởng</div>
+                        </td>
+                        <td class="border border-gray-300 px-4 py-3 align-top">
+                            <strong>UI/UX & Frontend Enhancement</strong>
+                            <div class="text-sm text-gray-600 mt-1">5 tasks</div>
+                        </td>
+                        <td class="border border-gray-300 px-4 py-3">
+                            <ol class="list-decimal list-inside space-y-2 text-sm">
+                                <li><strong>Cải thiện trang chủ (Home)</strong><br>
+                                    <span class="text-gray-600">Tối ưu carousel, loading animations, responsive design, hover effects</span>
+                                </li>
+                                <li><strong>Cải thiện trang Books</strong><br>
+                                    <span class="text-gray-600">Filter sidebar, breadcrumbs, image gallery, quick view popup, recently viewed</span>
+                                </li>
+                                <li><strong>Cải thiện trang Products</strong><br>
+                                    <span class="text-gray-600">Layout consistency, image zoom, filter UI, product comparison</span>
+                                </li>
+                                <li><strong>Cải thiện Cart & Checkout</strong><br>
+                                    <span class="text-gray-600">Redesign với Tailwind, coupon input, multi-step wizard, real-time calculation</span>
+                                </li>
+                                <li><strong>Responsive & Mobile Optimization</strong><br>
+                                    <span class="text-gray-600">Test 3 browsers, 3 screen sizes, optimize navigation</span>
+                                </li>
+                            </ol>
+                        </td>
+                    </tr>
+                    
+                    <!-- Diệp Thái Khang -->
+                    <tr class="hover:bg-blue-50">
+                        <td class="border border-gray-300 px-4 py-3 align-top">
+                            <div class="member-name">Diệp Thái Khang</div>
+                        </td>
+                        <td class="border border-gray-300 px-4 py-3 align-top">
+                            <strong>Features & Backend Logic</strong>
+                            <div class="text-sm text-gray-600 mt-1">6 tasks</div>
+                        </td>
+                        <td class="border border-gray-300 px-4 py-3">
+                            <ol class="list-decimal list-inside space-y-2 text-sm">
+                                <li><strong>Hệ thống đánh giá & nhận xét</strong><br>
+                                    <span class="text-gray-600">Review model, CRUD operations, rating calculation, purchase verification</span>
+                                </li>
+                                <li><strong>Wishlist / Danh sách yêu thích</strong><br>
+                                    <span class="text-gray-600">Wishlist model, add/remove items, wishlist page, quick add to cart</span>
+                                </li>
+                                <li><strong>Hệ thống tìm kiếm nâng cao</strong><br>
+                                    <span class="text-gray-600">Global search, advanced filters, autocomplete, search history</span>
+                                </li>
+                                <li><strong>Hệ thống thông báo</strong><br>
+                                    <span class="text-gray-600">Notification model, order status updates, dropdown UI, mark as read</span>
+                                </li>
+                                <li><strong>Email notifications</strong><br>
+                                    <span class="text-gray-600">SMTP setup, order confirmation, status updates, password reset</span>
+                                </li>
+                                <li><strong>Cải thiện hệ thống giảm giá</strong><br>
+                                    <span class="text-gray-600">Coupon codes, validation, apply at checkout, usage limits</span>
+                                </li>
+                            </ol>
+                        </td>
+                    </tr>
+                    
+                    <!-- Vũ Duy Hưng -->
+                    <tr class="hover:bg-green-50">
+                        <td class="border border-gray-300 px-4 py-3 align-top">
+                            <div class="member-name">Vũ Duy Hưng</div>
+                        </td>
+                        <td class="border border-gray-300 px-4 py-3 align-top">
+                            <strong>Admin Panel & Reports</strong>
+                            <div class="text-sm text-gray-600 mt-1">7 tasks</div>
+                        </td>
+                        <td class="border border-gray-300 px-4 py-3">
+                            <ol class="list-decimal list-inside space-y-2 text-sm">
+                                <li><strong>Admin Dashboard</strong><br>
+                                    <span class="text-gray-600">Revenue stats, charts, top selling items, recent orders, stock alerts</span>
+                                </li>
+                                <li><strong>Báo cáo doanh thu & thống kê</strong><br>
+                                    <span class="text-gray-600">Revenue reports, sales by category, customer reports, export Excel/PDF</span>
+                                </li>
+                                <li><strong>Quản lý tồn kho</strong><br>
+                                    <span class="text-gray-600">Stock quantity tracking, low stock warnings, stock history</span>
+                                </li>
+                                <li><strong>Cải thiện quản lý đơn hàng</strong><br>
+                                    <span class="text-gray-600">Order details, status workflow, invoice printing, bulk actions</span>
+                                </li>
+                                <li><strong>Quản lý Banner & Promotions</strong><br>
+                                    <span class="text-gray-600">Banner CRUD, image upload, scheduling, homepage display</span>
+                                </li>
+                                <li><strong>Settings & Configuration</strong><br>
+                                    <span class="text-gray-600">Site settings, email config, payment methods, shipping & tax</span>
+                                </li>
+                                <li><strong>Admin UI/UX improvements</strong><br>
+                                    <span class="text-gray-600">Layout improvements, better navigation, responsive design, icons</span>
+                                </li>
+                            </ol>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="text-center mt-8">
+            <a href="@Url.Action("About", "Home")" 
+               class="inline-block px-8 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-semibold">
+                ← Quay lại About Us
+            </a>
+        </div>
+    </div>
+</div>

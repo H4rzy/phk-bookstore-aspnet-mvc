@@ -1,0 +1,98 @@
+@model DA_LTW.Models.LoginViewModel
+
+@{
+    ViewBag.Title = "Đăng nhập";
+}
+
+<div class="max-w-md mx-auto mt-8">
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <!-- Card Header -->
+        <div class="bg-blue-500 text-white p-6">
+            <h2 class="text-2xl font-bold flex items-center">
+                <i class="fas fa-sign-in-alt mr-3"></i>
+                Đăng nhập
+            </h2>
+        </div>
+        
+        <!-- Card Body -->
+        <div class="p-6">
+            @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { role = "form" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-red-600 mb-4 p-3 bg-red-50 rounded-lg" })
+                
+                <!-- Email Field -->
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.Email, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.Email, new { 
+                        @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition", 
+                        placeholder = "name@example.com" 
+                    })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+                
+                <!-- Password Field -->
+                <div class="mb-4">
+                    @Html.LabelFor(m => m.Password, new { @class = "block text-gray-700 font-medium mb-2" })
+                    <div class="relative">
+                        @Html.PasswordFor(m => m.Password, new { 
+                            @class = "w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition", 
+                            placeholder = "Mật khẩu",
+                            id = "passwordInput"
+                        })
+                        <button type="button" onclick="togglePasswordVisibility()" 
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition">
+                            <i id="eyeIcon" class="fas fa-eye text-lg"></i>
+                        </button>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+                
+                <!-- Remember Me -->
+                <div class="mb-6">
+                    <label class="flex items-center">
+                        @Html.CheckBoxFor(m => m.RememberMe, new { @class = "w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" })
+                        <span class="ml-2 text-gray-700">@Html.DisplayNameFor(m => m.RememberMe)</span>
+                    </label>
+                </div>
+                
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit" class="w-full bg-blue-500 text-white py-3 rounded-lg hover:bg-blue-600 transition font-semibold text-lg">
+                        Đăng nhập
+                    </button>
+                </div>
+            }
+        </div>
+        
+        <!-- Card Footer -->
+        <div class="bg-gray-50 p-4 text-center border-t border-gray-200">
+            <p class="text-gray-600">
+                Chưa có tài khoản? 
+                <a href="@Url.Action("Register")" class="text-blue-600 hover:text-blue-800 font-medium">Đăng ký ngay</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('passwordInput');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
+}

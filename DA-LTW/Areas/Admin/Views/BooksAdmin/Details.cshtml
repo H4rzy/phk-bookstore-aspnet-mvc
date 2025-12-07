@@ -1,0 +1,100 @@
+@model DA_LTW.Models.Book
+
+@{
+    ViewBag.Title = "Chi tiết sách";
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý sách</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Chi tiết</span>
+    </div>
+</div>
+
+<div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">Chi tiết sách</h1>
+        <div class="space-x-2">
+            <a href="@Url.Action("Edit", new { id = Model.BookID })" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                <i class="fas fa-edit mr-2"></i>Chỉnh sửa
+            </a>
+            <a href="@Url.Action("Delete", new { id = Model.BookID })" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                <i class="fas fa-trash mr-2"></i>Xóa
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Book Cover -->
+            <div class="col-span-1">
+                <img src="@(string.IsNullOrEmpty(Model.Image) ? "https://via.placeholder.com/300x450" : Model.Image)" 
+                     alt="@Model.Title" 
+                     class="w-full h-auto object-cover rounded-lg shadow-lg" />
+            </div>
+
+            <!-- Book Information -->
+            <div class="col-span-2 space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">@Model.Title</h2>
+                    <p class="text-gray-600 text-sm">ISBN: @Model.ISBN</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-gray-600 text-sm font-medium block mb-1">Tác giả</label>
+                        <p class="text-gray-900 font-semibold">@(Model.Author != null ? Model.Author.Name : "Chưa rõ")</p>
+                    </div>
+
+                    <div>
+                        <label class="text-gray-600 text-sm font-medium block mb-1">Thể loại</label>
+                        <p class="text-gray-900 font-semibold">@(Model.Category != null ? Model.Category.Name : "Chưa rõ")</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-gray-600 text-sm font-medium block mb-1">Giá bán</label>
+                        <p class="text-2xl font-bold text-blue-600">@Model.Price.ToString("N0")₫</p>
+                    </div>
+
+                    <div>
+                        <label class="text-gray-600 text-sm font-medium block mb-1">Tồn kho</label>
+                        <p class="text-gray-900 font-semibold">
+                            <span class="px-3 py-1 rounded-full @(Model.Stock <= 5 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800")">
+                                @Model.Stock cuốn
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-gray-600 text-sm font-medium block mb-1">Ngày xuất bản</label>
+                    <p class="text-gray-900 font-semibold">@Model.PublicationDate.ToString("dd/MM/yyyy")</p>
+                </div>
+
+                <div>
+                    <label class="text-gray-600 text-sm font-medium block mb-2">Mô tả</label>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-gray-700 leading-relaxed">
+                            @(string.IsNullOrEmpty(Model.Description) ? "Chưa có mô tả" : Model.Description)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 pt-6 border-t flex space-x-4">
+            <a href="@Url.Action("Index")" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                <i class="fas fa-arrow-left mr-2"></i>Quay lại danh sách
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,442 @@
+@model IEnumerable<DA_LTW.Models.Book>
+
+@{
+    ViewBag.Title = "Danh sách sách";
+}
+
+<!-- Sticky Filter Section -->
+<div class="sticky top-0 z-30 bg-white shadow-md mb-8">
+    @using (Html.BeginForm("Index", "Books", FormMethod.Get, new { @class = "px-6 py-4", id = "filterForm" }))
+    {
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
+            <!-- Price Range Slider -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-dollar-sign mr-1"></i> Khoảng giá
+                </label>
+                <div class="px-2">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-xs font-semibold text-blue-600" id="minPriceLabel">0đ</span>
+                        <span class="text-xs font-semibold text-blue-600" id="maxPriceLabel">500,000đ</span>
+                    </div>
+                    <div class="relative h-2 bg-gray-200 rounded-full mb-2">
+                        <div id="priceRangeBar" class="absolute h-full bg-blue-500 rounded-full"></div>
+                        <input type="range" id="minPrice" name="minPrice" min="0" max="500000" step="10000" 
+                               value="@(ViewBag.MinPrice ?? 0)" 
+                               class="price-slider absolute w-full h-2 appearance-none bg-transparent pointer-events-none">
+                        <input type="range" id="maxPrice" name="maxPrice" min="0" max="500000" step="10000" 
+                               value="@(ViewBag.MaxPrice ?? 500000)" 
+                               class="price-slider absolute w-full h-2 appearance-none bg-transparent pointer-events-none">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Genre Dropdown with Icon -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-layer-group mr-1 text-purple-600"></i> Thể loại
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("genreId", 
+                        (SelectList)ViewBag.Genres, 
+                        "-- Chọn thể loại --",
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition appearance-none bg-white cursor-pointer hover:border-purple-400", id = "genreId" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Category Dropdown with Icon -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-tag mr-1 text-blue-600"></i> Danh mục
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("categoryId", 
+                        (SelectList)ViewBag.Categories, 
+                        "-- Chọn danh mục --", 
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none bg-white cursor-pointer hover:border-blue-400", id = "categoryId" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <!-- Author Autocomplete -->
+            <div class="relative">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tác giả</label>
+                <input type="text" 
+                       id="authorSearch" 
+                       name="authorSearch"
+                       value="@ViewBag.CurrentAuthorName"
+                       placeholder="Nhập tên tác giả..."
+                       autocomplete="off"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"/>
+                <input type="hidden" id="authorId" name="authorId" value="@ViewBag.CurrentAuthor" />
+                
+                <!-- Author Suggestions Dropdown -->
+                <div id="authorSuggestions" 
+                     class="hidden absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-60 overflow-y-auto z-[60]">
+                </div>
+            </div>
+            
+            <!-- Sale Filter Button -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2 invisible">Filter</label>
+                <button type="submit" name="onSale" value="true" class="w-full @(ViewBag.OnSale == true ? "bg-red-600" : "bg-red-500") text-white px-4 py-2.5 rounded-lg hover:bg-red-600 transition font-medium flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <i class="fas fa-fire"></i>
+                    <span class="text-sm">Giảm giá</span>
+                </button>
+            </div>
+            
+            <!-- Filter Button -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2 invisible">Filter</label>
+                <button type="submit" class="w-full bg-blue-500 text-white px-4 py-2.5 rounded-lg hover:bg-blue-600 transition font-medium flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <i class="fas fa-filter"></i>
+                    <span class="text-sm">Lọc</span>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Books Grid -->
+@if (!Model.Any())
+{
+    <div class="text-center py-16">
+        <i class="fas fa-book-open text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-xl mb-6">Không tìm thấy sách nào phù hợp.</p>
+        <a href="@Url.Action("Index")" class="inline-block bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-medium">
+            Xem tất cả sách
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        @foreach (var item in Model)
+        {
+            var discounts = ViewBag.Discounts as Dictionary<int, DA_LTW.Models.Discount>;
+            var discount = discounts != null && discounts.ContainsKey(item.BookID) ? discounts[item.BookID] : null;
+            var hasDiscount = discount != null;
+            var discountPercent = hasDiscount ? discount.DiscountPercent : 0;
+            var originalPrice = hasDiscount ? item.Price / (1 - discountPercent / 100m) : item.Price;
+            
+            <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col group hover:shadow-xl hover:ring-2 hover:ring-blue-500 hover:ring-offset-2">
+                <!-- Book Image -->
+                <div class="relative pb-[133%] overflow-hidden bg-gray-100">
+                    <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                         alt="@item.Title" 
+                         class="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                    
+                    @if (hasDiscount)
+                    {
+                        <!-- Discount Badge -->
+                        <div class="absolute top-2 right-2 z-10">
+                            <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-2 py-1 rounded-lg shadow-lg">
+                                <span class="text-xs font-bold">-@discountPercent%</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <!-- Book Info -->
+                <div class="p-4 flex flex-col flex-1">
+                    <!-- Title -->
+                    <h3 class="text-base font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-600 transition" title="@item.Title">
+                        @item.Title
+                    </h3>
+                    
+                    <!-- Author -->
+                    <p class="text-sm text-gray-600 mb-3">
+                        <i class="fas fa-user-edit mr-1"></i>@(item.Author != null ? item.Author.Name : "Chưa có tác giả")
+                    </p>
+                    
+                    <!-- Genre & Category Badges -->
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        @if (item.Genre != null)
+                        {
+                            <span class="inline-block bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                                <i class="fas fa-layer-group mr-1"></i>@item.Genre.Name
+                            </span>
+                        }
+                        @if (item.Category != null)
+                        {
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                                <i class="fas fa-tag mr-1"></i>@item.Category.Name
+                            </span>
+                        }
+                    </div>
+                    
+                    <!-- Price with Discount -->
+                    @if (hasDiscount)
+                    {
+                        <div class="mb-4">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="text-base font-bold text-red-600 group-hover:text-red-700 transition">
+                                    @item.Price.ToString("N0")đ
+                                </span>
+                            </div>
+                            <span class="text-xs text-gray-400 line-through">
+                                @originalPrice.ToString("N0")đ
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-4">
+                            <span class="text-base font-bold text-blue-600 group-hover:text-blue-700 transition">
+                                @item.Price.ToString("N0") ₫
+                            </span>
+                        </div>
+                    }
+                    
+                    <!-- Action Buttons -->
+                    <div class="mt-auto">
+                        <a href="@Url.Action("Details", "Books", new { id = item.BookID })" 
+                           class="detail-btn-animated bg-white border border-gray-300 text-gray-700 font-medium rounded-full flex items-center justify-center overflow-hidden group/btn hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300">
+                            <i class="fas fa-chevron-right text-sm"></i>
+                            <span class="detail-btn-text ml-2">Chi tiết</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <!-- Results Count -->
+    <div class="mt-8 text-center text-gray-600">
+        <p>Hiển thị @Model.Count() sách</p>
+    </div>
+}
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed top-20 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300">
+    <div class="flex items-center">
+        <i class="fas fa-check-circle text-2xl mr-3"></i>
+        <div>
+            <div class="font-semibold" id="toast-message">Thành công!</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addToCart(bookId, bookTitle) {
+            $.ajax({
+                url: '@Url.Action("AddToCart", "Carts")',
+                type: 'POST',
+                data: {
+                    bookId: bookId,
+                    quantity: 1,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        showToast(response.message);
+                        updateCartCount(response.cartCount);
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                },
+                error: function() {
+                    showToast('Có lỗi xảy ra. Vui lòng thử lại!', 'error');
+                }
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toast.className = 'fixed top-20 right-4 bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+            } else {
+                toast.className = 'fixed top-20 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform transition-all duration-300';
+            }
+            
+            toast.classList.remove('hidden');
+            
+            setTimeout(function() {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function updateCartCount(count) {
+            const cartBadge = document.querySelector('.fa-shopping-cart').parentElement.querySelector('span');
+            if (count > 0) {
+                if (cartBadge) {
+                    cartBadge.textContent = count;
+                } else {
+                    const cartIcon = document.querySelector('.fa-shopping-cart').parentElement;
+                    const badge = document.createElement('span');
+                    badge.className = 'absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center';
+                    badge.textContent = count;
+                    cartIcon.appendChild(badge);
+                }
+            }
+        }
+
+        // Price Range Slider Logic
+        const minPriceSlider = document.getElementById('minPrice');
+        const maxPriceSlider = document.getElementById('maxPrice');
+        const minPriceLabel = document.getElementById('minPriceLabel');
+        const maxPriceLabel = document.getElementById('maxPriceLabel');
+        const priceRangeBar = document.getElementById('priceRangeBar');
+
+        function updatePriceRange() {
+            let minVal = parseInt(minPriceSlider.value);
+            let maxVal = parseInt(maxPriceSlider.value);
+            
+            // Ensure min is always less than max
+            if (minVal >= maxVal) {
+                if (event.target.id === 'minPrice') {
+                    minVal = maxVal - 10000;
+                    minPriceSlider.value = minVal;
+                } else {
+                    maxVal = minVal + 10000;
+                    maxPriceSlider.value = maxVal;
+                }
+            }
+            
+            // Update labels
+            minPriceLabel.textContent = minVal.toLocaleString('vi-VN') + 'đ';
+            maxPriceLabel.textContent = maxVal.toLocaleString('vi-VN') + 'đ';
+            
+            // Update range bar
+            const percent1 = (minVal / 500000) * 100;
+            const percent2 = (maxVal / 500000) * 100;
+            priceRangeBar.style.left = percent1 + '%';
+            priceRangeBar.style.right = (100 - percent2) + '%';
+        }
+
+        if (minPriceSlider && maxPriceSlider) {
+            minPriceSlider.addEventListener('input', updatePriceRange);
+            maxPriceSlider.addEventListener('input', updatePriceRange);
+            updatePriceRange(); // Initial update
+        }
+
+        // Genre Change Handler - Update Categories and Reset Author
+        const genreDropdown = document.getElementById('genreId');
+        const categoryDropdown = document.getElementById('categoryId');
+
+        if (genreDropdown) {
+            genreDropdown.addEventListener('change', function() {
+                const selectedGenreId = this.value;
+                
+                // Update category dropdown based on selected genre
+                updateCategoryDropdown(selectedGenreId);
+                
+                // Clear author field when genre changes
+                if (authorSearch) {
+                    authorSearch.value = '';
+                    authorId.value = '';
+                    authorSuggestions.classList.add('hidden');
+                }
+            });
+        }
+
+        function updateCategoryDropdown(genreId) {
+            if (!genreId) {
+                // If no genre selected, fetch all categories
+                genreId = '';
+            }
+            
+            fetch(`@Url.Action("GetCategoriesByGenre", "Books")?genreId=${genreId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Clear existing options
+                        categoryDropdown.innerHTML = '<option value="">Tất cả danh mục</option>';
+                        
+                        // Add filtered categories
+                        data.results.forEach(category => {
+                            const option = document.createElement('option');
+                            option.value = category.id;
+                            option.textContent = category.name;
+                            categoryDropdown.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching categories:', error);
+                });
+        }
+
+        // Author Autocomplete
+        const authorSearch = document.getElementById('authorSearch');
+        const authorId = document.getElementById('authorId');
+        const authorSuggestions = document.getElementById('authorSuggestions');
+
+        let authorDebounceTimer;
+
+        if (authorSearch) {
+            authorSearch.addEventListener('input', function() {
+                clearTimeout(authorDebounceTimer);
+                const query = this.value.trim();
+                
+                if (query.length < 2) {
+                    authorSuggestions.classList.add('hidden');
+                    authorId.value = ''; // Clear hidden field
+                    return;
+                }
+                
+                authorDebounceTimer = setTimeout(() => {
+                    const selectedGenreId = genreDropdown ? genreDropdown.value : '';
+                    let url = `@Url.Action("AuthorSuggestions", "Books")?query=${encodeURIComponent(query)}`;
+                    
+                    if (selectedGenreId) {
+                        url += `&genreId=${selectedGenreId}`;
+                    }
+                    
+                    fetch(url)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success && data.results.length > 0) {
+                                showAuthorSuggestions(data.results);
+                            } else {
+                                authorSuggestions.classList.add('hidden');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error fetching author suggestions:', error);
+                            authorSuggestions.classList.add('hidden');
+                        });
+                }, 300);
+            });
+
+            function showAuthorSuggestions(authors) {
+                authorSuggestions.innerHTML = authors.map(author => `
+                    <div class="author-suggestion px-4 py-2 hover:bg-gray-100 cursor-pointer border-b last:border-b-0"
+                         data-id="${author.id}"
+                         data-name="${author.name}">
+                        <span class="text-gray-800">${author.name}</span>
+                    </div>
+                `).join('');
+                
+                authorSuggestions.classList.remove('hidden');
+                
+                // Add click handlers
+                document.querySelectorAll('.author-suggestion').forEach(item => {
+                    item.addEventListener('click', function() {
+                        authorSearch.value = this.dataset.name;
+                        authorId.value = this.dataset.id;
+                        authorSuggestions.classList.add('hidden');
+                    });
+                });
+            }
+
+            // Hide suggestions when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!authorSearch.contains(e.target) && !authorSuggestions.contains(e.target)) {
+                    authorSuggestions.classList.add('hidden');
+                }
+            });
+        }
+    </script>
+}

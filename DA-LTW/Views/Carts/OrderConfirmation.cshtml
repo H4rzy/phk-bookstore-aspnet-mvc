@@ -1,0 +1,32 @@
+@model DA_LTW.Models.Order
+
+@{
+    ViewBag.Title = "Đặt hàng thành công";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 text-center">
+        <div class="card shadow-sm border-success">
+            <div class="card-body py-5">
+                <div class="mb-4 text-success">
+                    <i class="fas fa-check-circle fa-5x"></i>
+                </div>
+                <h2 class="text-success mb-3">Đặt hàng thành công!</h2>
+                <p class="lead mb-4">Cảm ơn bạn đã mua sắm tại Bookstore. Đơn hàng của bạn đang được xử lý.</p>
+                
+                <div class="alert alert-light border d-inline-block text-start p-4 mb-4">
+                    <p class="mb-2"><strong>Mã đơn hàng:</strong> #@Model.OrderId</p>
+                    <p class="mb-2"><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p class="mb-2"><strong>Tổng tiền:</strong> <span class="text-danger fw-bold">@Model.TotalAmount.ToString("N0") VNĐ</span></p>
+                    <p class="mb-0"><strong>Trạng thái:</strong> @Model.Status</p>
+                </div>
+                
+                <div>
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home me-2"></i> Quay về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

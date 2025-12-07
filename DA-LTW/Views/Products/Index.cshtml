@@ -1,0 +1,403 @@
+@model IEnumerable<DA_LTW.Models.Product>
+
+@{
+    ViewBag.Title = "Sản phẩm";
+    var categories = ViewBag.Categories as List<DA_LTW.Models.ProductCategory>;
+    var brands = ViewBag.Brands as List<DA_LTW.Models.ProductBrand>;
+    var currentCategory = ViewBag.CurrentCategory as int?;
+    var currentBrand = ViewBag.CurrentBrand as int?;
+    var currentSort = ViewBag.CurrentSort as string ?? "newest";
+    var currentPage = (int)ViewBag.CurrentPage;
+    var totalPages = (int)ViewBag.TotalPages;
+    var totalProducts = (int)ViewBag.TotalProducts;
+}
+
+<style>
+    /* Improved Select Dropdown Styling */
+    #categoryId,
+    #brandId,
+    #sortBy {
+        font-weight: 500;
+        color: #1F2937;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    #categoryId:hover,
+    #brandId:hover,
+    #sortBy:hover {
+        border-color: #6366F1 !important;
+        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.2);
+    }
+    
+    #categoryId:focus,
+    #brandId:focus,
+    #sortBy:focus {
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1), 0 2px 6px rgba(99, 102, 241, 0.2);
+        border-color: #6366F1 !important;
+    }
+    
+    /* Detail Button Animation */
+    .detail-btn-animated {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .detail-btn-animated::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+        transition: left 0.5s ease-in-out;
+        z-index: 0;
+        pointer-events: none;
+    }
+    
+    .detail-btn-animated:hover::before {
+        left: 100%;
+    }
+    
+    /* Ensure button text stays above the swipe */
+    .detail-btn-animated > * {
+        position: relative;
+        z-index: 1;
+    }
+</style>
+
+<!-- Sticky Filter Section -->
+<div class="sticky top-0 z-30 bg-white shadow-md mb-6">
+    @using (Html.BeginForm("Index", "Products", FormMethod.Get, new { @class = "px-6 py-4", id = "filterForm" }))
+    {
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
+            <!-- Price Range Slider -->
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-dollar-sign mr-1"></i> Khoảng giá
+                </label>
+                <div class="px-2">
+                    <div class="flex justify-between mb-2">
+                        <span class="text-xs font-semibold text-blue-600" id="minPriceLabel">0đ</span>
+                        <span class="text-xs font-semibold text-blue-600" id="maxPriceLabel">500,000đ</span>
+                    </div>
+                    <div class="relative h-2 bg-gray-200 rounded-full mb-2">
+                        <div id="priceRangeBar" class="absolute h-full bg-blue-500 rounded-full"></div>
+                        <input type="range" id="minPrice" name="minPrice" min="0" max="500000" step="10000" 
+                               value="@(ViewBag.MinPrice ?? 0)" 
+                               class="price-slider absolute w-full h-2 appearance-none bg-transparent pointer-events-none">
+                        <input type="range" id="maxPrice" name="maxPrice" min="0" max="500000" step="10000" 
+                               value="@(ViewBag.MaxPrice ?? 500000)" 
+                               class="price-slider absolute w-full h-2 appearance-none bg-transparent pointer-events-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Dropdown -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-tag mr-1 text-blue-600"></i> Danh mục
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("categoryId",
+                        new SelectList(categories, "ProductCategoryId", "Name", currentCategory),
+                        "-- Tất cả danh mục --",
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none bg-white cursor-pointer hover:border-blue-400", id = "categoryId" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brand Dropdown -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-award mr-1 text-purple-600"></i> Thương hiệu
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("brandId",
+                        new SelectList(brands, "BrandID", "Name", currentBrand),
+                        "-- Tất cả thương hiệu --",
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none bg-white cursor-pointer hover:border-blue-400", id = "brandId" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sort By Dropdown -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class="fas fa-sort mr-1"></i> Sắp xếp
+                </label>
+                <div class="relative">
+                    @Html.DropDownList("sortBy",
+                        new SelectList(new[]
+                        {
+                            new { Value = "newest", Text = "Mới nhất" },
+                            new { Value = "price-asc", Text = "Giá tăng dần" },
+                            new { Value = "price-desc", Text = "Giá giảm dần" },
+                            new { Value = "name", Text = "Tên A-Z" },
+                            new { Value = "discount", Text = "Giảm giá nhiều nhất" }
+                        }, "Value", "Text", currentSort),
+                        new { @class = "w-full pl-4 pr-10 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none bg-white cursor-pointer hover:border-blue-400", id = "sortBy" })
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sale Filter Button -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2 invisible">Filter</label>
+                <input type="hidden" id="onSaleHidden" name="onSale" value="@(ViewBag.OnSale == true ? "true" : "")" />
+                <button type="button" id="saleFilterBtn" class="w-full @(ViewBag.OnSale == true ? "bg-red-600 text-white" : "bg-transparent border-2 border-red-600 text-red-600 hover:bg-red-50") px-4 py-2.5 rounded-lg transition font-medium flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <i class="fas fa-fire"></i>
+                    <span class="text-sm">Giảm giá</span>
+                </button>
+            </div>
+
+            <!-- Filter Button -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2 invisible">Filter</label>
+                <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2.5 px-4 rounded-lg transition shadow-sm hover:shadow-md flex items-center justify-center gap-2">
+                    <i class="fas fa-filter"></i>
+                    <span class="text-sm">Lọc</span>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Products Grid -->
+@if (!Model.Any())
+{
+    <div class="text-center py-16">
+        <i class="fas fa-box-open text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-xl mb-6">Không tìm thấy sản phẩm nào phù hợp.</p>
+        <a href="@Url.Action("Index")" class="inline-block bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-medium">
+            Xem tất cả sản phẩm
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        @foreach (var product in Model)
+        {
+            // Determine category color
+            var categoryColor = "bg-gray-100 text-gray-700";
+            switch (product.Category?.Name)
+            {
+                case "Văn phòng phẩm":
+                    categoryColor = "bg-blue-100 text-blue-700";
+                    break;
+                case "Figure":
+                    categoryColor = "bg-purple-100 text-purple-700";
+                    break;
+                case "Bookmark":
+                    categoryColor = "bg-green-100 text-green-700";
+                    break;
+                case "Đồ chơi":
+                    categoryColor = "bg-pink-100 text-pink-700";
+                    break;
+            }
+
+            <a href="@Url.Action("Details", "Products", new { id = product.ProductID })" class="block h-full">
+                <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col h-full group hover:shadow-xl hover:ring-2 hover:ring-blue-500 hover:ring-offset-2 cursor-pointer">
+                    <!-- Product Image -->
+                    <div class="relative pb-[100%] overflow-hidden bg-gray-100">
+                        <img src="@(string.IsNullOrEmpty(product.Image) ? "https://via.placeholder.com/300x300?text=No+Image" : product.Image)"
+                             alt="@product.Name"
+                             class="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+
+                        <!-- Category Badge -->
+                        @if (product.Category != null && !string.IsNullOrEmpty(product.Category.Name))
+                        {
+                            <div class="absolute top-2 left-2 z-10">
+                                <span class="@categoryColor px-2 py-1 rounded text-xs font-bold shadow-md">
+                                    @product.Category.Name
+                                </span>
+                            </div>
+                        }
+
+                        @if (product.HasDiscount)
+                        {
+                            <!-- Discount Badge -->
+                            <div class="absolute top-2 right-2 z-10">
+                                <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-2 py-1 rounded-lg shadow-lg">
+                                    <span class="text-xs font-bold">-@product.DiscountPercent%</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="p-4 flex flex-col flex-1">
+                        <!-- Title -->
+                        <h3 class="text-base font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-blue-600 transition" title="@product.Name">
+                            @product.Name
+                        </h3>
+
+                        <!-- Brand -->
+                        @if (product.Brand != null && !string.IsNullOrEmpty(product.Brand.Name))
+                        {
+                            <p class="text-xs text-gray-500 mb-2">
+                                <i class="fas fa-award mr-1"></i>@product.Brand.Name
+                            </p>
+                        }
+
+                        <!-- Price -->
+                        <div class="mt-auto">
+                            @if (product.HasDiscount)
+                            {
+                                <div class="mb-3">
+                                    <div class="text-xs text-gray-400 line-through mb-1">
+                                        @product.Price.ToString("N0") ₫
+                                    </div>
+                                    <div class="text-base font-bold text-red-600">
+                                        @product.FinalPrice.ToString("N0") ₫
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-base font-bold text-red-600 mb-3">
+                                    @product.Price.ToString("N0") ₫
+                                </div>
+                            }
+
+                            <!-- Detail Button -->
+                            <span class="detail-btn-animated w-full bg-white border border-gray-300 text-gray-700 py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-sm font-medium flex items-center justify-center">
+                                <i class="fas fa-chevron-right text-xs mr-2"></i>
+                                Chi tiết
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+
+    <!-- Pagination -->
+    if (totalPages > 1)
+    {
+        <div class="flex justify-center items-center mt-12 space-x-2">
+            @if (currentPage > 1)
+            {
+                <a href="@Url.Action("Index", new { categoryId = currentCategory, brandId = currentBrand, sortBy = currentSort, page = 1 })"
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+                <a href="@Url.Action("Index", new { categoryId = currentCategory, brandId = currentBrand, sortBy = currentSort, page = currentPage - 1 })"
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            }
+
+            @for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+            {
+                if (i == currentPage)
+                {
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold">@i</span>
+                }
+                else
+                {
+                    <a href="@Url.Action("Index", new { categoryId = currentCategory, brandId = currentBrand, sortBy = currentSort, page = i })"
+                       class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                        @i
+                    </a>
+                }
+            }
+
+            @if (currentPage < totalPages)
+            {
+                <a href="@Url.Action("Index", new { categoryId = currentCategory, brandId = currentBrand, sortBy = currentSort, page = currentPage + 1 })"
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+                <a href="@Url.Action("Index", new { categoryId = currentCategory, brandId = currentBrand, sortBy = currentSort, page = totalPages })"
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            }
+        </div>
+
+        <p class="text-center text-gray-500 text-sm mt-4">
+            Trang @currentPage / @totalPages
+        </p>
+    }
+}
+
+@section Scripts {
+<script>
+    $(document).ready(function() {
+        // Price Range Slider Logic
+        const minPriceSlider = document.getElementById('minPrice');
+        const maxPriceSlider = document.getElementById('maxPrice');
+        const minPriceLabel = document.getElementById('minPriceLabel');
+        const maxPriceLabel = document.getElementById('maxPriceLabel');
+        const priceRangeBar = document.getElementById('priceRangeBar');
+
+        function updatePriceRange() {
+            let minVal = parseInt(minPriceSlider.value);
+            let maxVal = parseInt(maxPriceSlider.value);
+            
+            // Ensure min is always less than max
+            if (minVal >= maxVal) {
+                if (event.target.id === 'minPrice') {
+                    minVal = maxVal - 10000;
+                    minPriceSlider.value = minVal;
+                } else {
+                    maxVal = minVal + 10000;
+                    maxPriceSlider.value = maxVal;
+                }
+            }
+            
+            // Update labels
+            minPriceLabel.textContent = minVal.toLocaleString('vi-VN') + 'đ';
+            maxPriceLabel.textContent = maxVal.toLocaleString('vi-VN') + 'đ';
+            
+            // Update range bar
+            const percent1 = (minVal / 500000) * 100;
+            const percent2 = (maxVal / 500000) * 100;
+            priceRangeBar.style.left = percent1 + '%';
+            priceRangeBar.style.right = (100 - percent2) + '%';
+        }
+
+        if (minPriceSlider && maxPriceSlider) {
+            minPriceSlider.addEventListener('input', updatePriceRange);
+            maxPriceSlider.addEventListener('input', updatePriceRange);
+            updatePriceRange(); // Initial update
+        }
+
+        // Auto submit on filter change
+        $('select[name="categoryId"], select[name="brandId"], select[name="sortBy"]').change(function() {
+            $('#filterForm').submit();
+        });
+
+        // Sale Filter Button Toggle
+        const saleFilterBtn = document.getElementById('saleFilterBtn');
+        const onSaleHidden = document.getElementById('onSaleHidden');
+        const filterForm = document.getElementById('filterForm');
+
+        if (saleFilterBtn) {
+            saleFilterBtn.addEventListener('click', function() {
+                if (onSaleHidden.value === 'true') {
+                    // Currently active, so toggle off
+                    onSaleHidden.value = '';
+                    this.classList.remove('bg-red-600', 'text-white');
+                    this.classList.add('bg-transparent', 'border-2', 'border-red-600', 'text-red-600', 'hover:bg-red-50');
+                } else {
+                    // Currently inactive, so toggle on
+                    onSaleHidden.value = 'true';
+                    this.classList.remove('bg-transparent', 'border-2', 'border-red-600', 'text-red-600', 'hover:bg-red-50');
+                    this.classList.add('bg-red-600', 'text-white');
+                }
+                // Submit the form
+                filterForm.submit();
+            });
+        }
+    });
+</script>
+}

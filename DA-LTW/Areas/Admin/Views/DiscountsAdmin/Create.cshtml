@@ -1,0 +1,371 @@
+@model DA_LTW.Models.Discount
+
+@{
+    ViewBag.Title = "Thêm khuyến mãi mới";
+}
+
+<!-- Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <a href="@Url.Action("Index")" class="text-blue-600 hover:text-blue-800">Quản lý khuyến mãi</a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Thêm mới</span>
+    </div>
+</div>
+
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Thêm khuyến mãi mới</h1>
+
+    @using (Html.BeginForm("Create", "DiscountsAdmin", FormMethod.Post, new { @class = "space-y-6" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4" })
+
+        <div class="bg-white rounded-lg shadow-md p-6 space-y-4">
+            <!-- Book Selection with Autocomplete -->
+            <div class="relative">
+                @Html.LabelFor(m => m.BookID, "Chọn sách (tuỳ chọn)", new { @class = "block text-gray-700 font-medium mb-2" })
+                
+                <div class="relative" id="book-search-container">
+                    <input type="text" 
+                           id="book-search-input"
+                           placeholder="Tìm kiếm sách... (để trống nếu muốn tạo khuyến mãi chung)" 
+                           autocomplete="off"
+                           class="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-700 placeholder-gray-400">
+                    
+                    <!-- Clear Button -->
+                    <button type="button" 
+                            id="clear-book-search" 
+                            class="hidden absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition p-1">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                    
+                    <!-- Selected Book Display -->
+                    <div id="selected-book-display" class="hidden mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img id="selected-book-image" src="" alt="" class="w-12 h-16 object-cover rounded shadow-sm">
+                            <div>
+                                <div id="selected-book-title" class="font-semibold text-gray-800"></div>
+                                <div id="selected-book-price" class="text-sm text-gray-600"></div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="clearBookSelection()" class="text-red-500 hover:text-red-700 transition">
+                            <i class="fas fa-times-circle text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Autocomplete Dropdown -->
+                    <div id="book-search-results" class="hidden absolute top-full left-0 right-0 bg-white rounded-b-lg shadow-2xl border border-gray-200 max-h-96 overflow-y-auto z-50 mt-1">
+                        <!-- Results will be dynamically populated here -->
+                    </div>
+                </div>
+                
+                <!-- Warning for Existing Discounts -->
+                <div id="existing-discount-warning" class="hidden mt-3 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-exclamation-triangle text-yellow-600 text-2xl mt-1"></i>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-yellow-900 mb-2">Sách này đã có khuyến mãi!</h4>
+                            <div id="existing-discounts-list" class="text-sm text-yellow-800 mb-3">
+                                <!-- Discount details will be populated here -->
+                            </div>
+                            <div class="flex items-center mt-3">
+                                <input type="checkbox" id="replaceExisting" name="replaceExisting" value="true" 
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="replaceExisting" class="ml-2 font-medium text-yellow-900">
+                                    Xóa khuyến mãi cũ và thay bằng khuyến mãi mới
+                                </label>
+                            </div>
+                            <p class="text-xs text-yellow-700 mt-2">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Nếu chọn, tất cả khuyến mãi hiện tại cho sách này sẽ bị xóa và thay thế bằng khuyến mãi mới.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                @Html.HiddenFor(m => m.BookID, new { id = "BookID" })
+                @Html.ValidationMessageFor(m => m.BookID, "", new { @class = "text-red-600 text-sm mt-1" })
+                <small class="text-gray-500 text-xs block mt-1">Để trống nếu muốn tạo khuyến mãi chung có thể gán cho sách sau</small>
+            </div>
+
+            <!-- Discount Percent -->
+            <div>
+                @Html.LabelFor(m => m.DiscountPercent, new { @class = "block text-gray-700 font-medium mb-2" })
+                @Html.TextBoxFor(m => m.DiscountPercent, new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent", type = "number", min = "1", max = "99", placeholder = "1-99" })
+                @Html.ValidationMessageFor(m => m.DiscountPercent, "", new { @class = "text-red-600 text-sm mt-1" })
+                <small class="text-gray-500 text-xs">Nhập phần trăm giảm giá từ 1% đến 99%</small>
+            </div>
+
+            <!-- Date Range -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Start Date -->
+                <div>
+                    @Html.LabelFor(m => m.StartDate, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.StartDate, "{0:yyyy-MM-dd}", new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent", type = "date" })
+                    @Html.ValidationMessageFor(m => m.StartDate, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+
+                <!-- End Date -->
+                <div>
+                    @Html.LabelFor(m => m.EndDate, new { @class = "block text-gray-700 font-medium mb-2" })
+                    @Html.TextBoxFor(m => m.EndDate, "{0:yyyy-MM-dd}", new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent", type = "date" })
+                    @Html.ValidationMessageFor(m => m.EndDate, "", new { @class = "text-red-600 text-sm mt-1" })
+                </div>
+            </div>
+
+            <!-- Is Active -->
+            <div class="flex items-center">
+                @Html.CheckBoxFor(m => m.IsActive, new { @class = "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" })
+                @Html.LabelFor(m => m.IsActive, new { @class = "ml-2 text-gray-700 font-medium" })
+                <small class="ml-2 text-gray-500 text-xs">(Bỏ chọn để tạm thời vô hiệu hóa khuyến mãi)</small>
+            </div>
+
+            <!-- Info Note -->
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                <p class="text-blue-800 text-sm">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>Lưu ý:</strong> Khuyến mãi sẽ tự động áp dụng trong khoảng thời gian từ ngày bắt đầu đến ngày kết thúc. 
+                    Nếu không chọn sách, khuyến mãi sẽ là "khuyến mãi chung" có thể được gán cho bất kỳ sách nào sau này.
+                </p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex space-x-4 pt-4">
+                <button type="submit" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold">
+                    <i class="fas fa-save mr-2"></i>Lưu
+                </button>
+                <a href="@Url.Action("Index")" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 transition font-semibold">
+                    <i class="fas fa-times mr-2"></i>Hủy
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    
+    <style>
+        .book-search-result-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .book-search-result-item:hover {
+            background-color: #f3f4f6;
+        }
+        .book-search-result-item img {
+            width: 48px;
+            height: 68px;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .book-search-result-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        .book-search-result-price {
+            color: #ef4444;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .book-search-no-results {
+            padding: 24px;
+            text-align: center;
+            color: #6b7280;
+        }
+    </style>
+    
+    <script>
+        (function() {
+            const searchInput = document.getElementById('book-search-input');
+            const searchResults = document.getElementById('book-search-results');
+            const clearButton = document.getElementById('clear-book-search');
+            const bookIDInput = document.getElementById('BookID');
+            const selectedBookDisplay = document.getElementById('selected-book-display');
+            let searchTimeout;
+
+            if (!searchInput || !searchResults) return;
+
+            // Debounced search function
+            function performSearch(query) {
+                clearTimeout(searchTimeout);
+                
+                if (!query || query.length < 2) {
+                    searchResults.classList.add('hidden');
+                    clearButton.classList.add('hidden');
+                    return;
+                }
+
+                clearButton.classList.remove('hidden');
+
+                searchTimeout = setTimeout(function() {
+                    $.ajax({
+                        url: '@Url.Action("SearchSuggestions", "Books", new { area = "" })',
+                        type: 'GET',
+                        data: { query: query },
+                        success: function(response) {
+                            if (response.success && response.results && response.results.length > 0) {
+                                const books = response.results.filter(item => item.type === 'book');
+                                if (books.length > 0) {
+                                    renderResults(books);
+                                } else {
+                                    renderNoResults();
+                                }
+                            } else {
+                                renderNoResults();
+                            }
+                        },
+                        error: function() {
+                            renderNoResults();
+                        }
+                    });
+                }, 300);
+            }
+
+            // Render search results
+            function renderResults(results) {
+                let html = '';
+                
+                results.forEach(function(item) {
+                    const imageUrl = item.image || 'https://via.placeholder.com/48x68?text=No+Image';
+                    const price = Number(item.price).toLocaleString('vi-VN');
+                    
+                    html += `
+                        <div class="book-search-result-item" onclick="selectBook(${item.id}, '${item.title.replace(/'/g, "\\'")}', '${imageUrl}', '${price}')">
+                            <img src="${imageUrl}" alt="${item.title}">
+                            <div class="flex-1">
+                                <div class="book-search-result-title">${item.title}</div>
+                                <div class="book-search-result-price">${price}₫</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                searchResults.innerHTML = html;
+                searchResults.classList.remove('hidden');
+            }
+
+            // Render no results message
+            function renderNoResults() {
+                searchResults.innerHTML = '<div class="book-search-no-results">Không tìm thấy sách nào</div>';
+                searchResults.classList.remove('hidden');
+            }
+
+            // Input event listener
+            searchInput.addEventListener('input', function() {
+                performSearch(this.value.trim());
+            });
+
+            // Clear button click
+            clearButton.addEventListener('click', function() {
+                clearBookSelection();
+            });
+
+            // Click outside to close
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('#book-search-container')) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+
+            // Escape key to close
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    searchResults.classList.add('hidden');
+                }
+            });
+            
+            // Select book function (global)
+            window.selectBook = function(id, title, imageUrl, price) {
+                bookIDInput.value = id;
+                searchInput.value = '';
+                searchResults.classList.add('hidden');
+                clearButton.classList.add('hidden');
+                
+                // Show selected book
+                document.getElementById('selected-book-image').src = imageUrl;
+                document.getElementById('selected-book-title').textContent = title;
+                document.getElementById('selected-book-price').textContent = price + '₫';
+                selectedBookDisplay.classList.remove('hidden');
+                
+                // Check for existing discounts
+                checkExistingDiscounts(id);
+            };
+
+            // Check existing discounts function
+            function checkExistingDiscounts(bookId) {
+                $.ajax({
+                    url: '@Url.Action("CheckExistingDiscount", "DiscountsAdmin", new { area = "Admin" })',
+                    type: 'GET',
+                    data: { bookId: bookId },
+                    success: function(response) {
+                        const warningBox = document.getElementById('existing-discount-warning');
+                        const discountsList = document.getElementById('existing-discounts-list');
+                        
+                        if (response.success && response.hasDiscount && response.discounts) {
+                            let html = '<ul class="list-disc list-inside space-y-1">';
+                            response.discounts.forEach(function(discount) {
+                                const startDate = new Date(discount.startDate).toLocaleDateString('vi-VN');
+                                const endDate = new Date(discount.endDate).toLocaleDateString('vi-VN');
+                                const status = discount.isCurrentlyValid ? 
+                                    '<span class="text-green-700 font-semibold">(Đang áp dụng)</span>' : 
+                                    '<span class="text-gray-600">(Sắp diễn ra)</span>';
+                                html += `<li><strong>${discount.discountPercent}%</strong> giảm giá từ ${startDate} đến ${endDate} ${status}</li>`;
+                            });
+                            html += '</ul>';
+                            discountsList.innerHTML = html;
+                            warningBox.classList.remove('hidden');
+                        } else {
+                            warningBox.classList.add('hidden');
+                            document.getElementById('replaceExisting').checked = false;
+                        }
+                    },
+                    error: function() {
+                        document.getElementById('existing-discount-warning').classList.add('hidden');
+                    }
+                });
+            }
+
+            // Clear book selection function (global)
+            window.clearBookSelection = function() {
+                bookIDInput.value = '';
+                searchInput.value = '';
+                searchResults.classList.add('hidden');
+                clearButton.classList.add('hidden');
+                selectedBookDisplay.classList.add('hidden');
+                document.getElementById('existing-discount-warning').classList.add('hidden');
+                document.getElementById('replaceExisting').checked = false;
+                searchInput.focus();
+            };
+            
+            // Auto-select book if preselected (from BooksAdmin/Edit)
+            @if (ViewBag.PreselectedBookId != null)
+            {
+                <text>
+                setTimeout(function() {
+                    const bookId = @ViewBag.PreselectedBookId;
+                    const bookTitle = '@Html.Raw(ViewBag.PreselectedBookTitle)';
+                    const bookImage = '@ViewBag.PreselectedBookImage';
+                    const bookPrice = Number(@ViewBag.PreselectedBookPrice).toLocaleString('vi-VN');
+                    
+                    selectBook(bookId, bookTitle, bookImage, bookPrice);
+                }, 100);
+                </text>
+            }
+        })();
+    </script>
+}

@@ -1,0 +1,819 @@
+@model IEnumerable<DA_LTW.Models.Book>
+
+@{
+    ViewBag.Title = "Trang Chủ";
+}
+
+<!-- Modern Carousel - 2 Slides View -->
+<div class="w-full bg-white py-6 mb-8">
+    <div class="max-w-full px-2 md:px-4">
+        <!-- Carousel Container -->
+        <div class="relative bg-gray-50 rounded-2xl overflow-hidden shadow-lg">
+            <!-- Carousel Track -->
+            <div class="carousel-container relative" style="height: 400px;">
+                <div class="carousel-track flex transition-transform duration-500 ease-in-out h-full">
+                    <!-- Slide 1 -->
+                    <div class="carousel-slide min-w-[50%] h-full px-2 flex items-center justify-center">
+                        <img src="~/images/c1.png" alt="Promotion 1" class="max-w-full max-h-full object-contain">
+                    </div>
+                    
+                    <!-- Slide 2 -->
+                    <div class="carousel-slide min-w-[50%] h-full px-2 flex items-center justify-center">
+                        <img src="~/images/c2.png" alt="Promotion 2" class="max-w-full max-h-full object-contain">
+                    </div>
+                    
+                    <!-- Slide 3 -->
+                    <div class="carousel-slide min-w-[50%] h-full px-2 flex items-center justify-center">
+                        <img src="~/images/c3.png" alt="Promotion 3" class="max-w-full max-h-full object-contain">
+                    </div>
+                    
+                    <!-- Slide 4 -->
+                    <div class="carousel-slide min-w-[50%] h-full px-2 flex items-center justify-center">
+                        <img src="~/images/c4.png" alt="Promotion 4" class="max-w-full max-h-full object-contain">
+                    </div>
+                    
+                    <!-- Clone Slide 1 for infinite loop -->
+                    <div class="carousel-slide min-w-[50%] h-full px-2 flex items-center justify-center">
+                        <img src="~/images/c1.png" alt="Promotion 1" class="max-w-full max-h-full object-contain">
+                    </div>
+                    
+                    <!-- Clone Slide 2 for infinite loop -->
+                    <div class="carousel-slide min-w-[50%] h-full px-2 flex items-center justify-center">
+                        <img src="~/images/c2.png" alt="Promotion 2" class="max-w-full max-h-full object-contain">
+                    </div>
+                </div>
+                
+                <!-- Navigation Arrows -->
+                <button class="carousel-prev absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-4 rounded-full shadow-xl transition-all duration-300 hover:scale-110 z-10">
+                    <i class="fas fa-chevron-left text-gray-800 text-xl"></i>
+                </button>
+                <button class="carousel-next absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-4 rounded-full shadow-xl transition-all duration-300 hover:scale-110 z-10">
+                    <i class="fas fa-chevron-right text-gray-800 text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- Line Indicators -->
+            <div class="carousel-indicators flex justify-center items-center gap-4 py-5 bg-white">
+                <button class="carousel-indicator h-1 w-24 rounded-full transition-all duration-300" style="background-color: #3b82f6;" data-index="0"></button>
+                <button class="carousel-indicator h-1 w-24 rounded-full transition-all duration-300" style="background-color: #d1d5db;" data-index="1"></button>
+                <button class="carousel-indicator h-1 w-24 rounded-full transition-all duration-300" style="background-color: #d1d5db;" data-index="2"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Navigation Bar -->
+<div class="w-full bg-white mb-8">
+    <div class="max-w-7xl mx-auto px-2">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="flex items-center justify-around py-4 px-2">
+                <a href="@Url.Action("Index", "Books")" class="flex flex-col items-center justify-center text-center px-4 py-2 hover:bg-blue-50 rounded-lg transition-all duration-300 group min-w-[160px]">
+                    <div class="w-20 h-20 mb-2 flex items-center justify-center">
+                        <img src="~/images/books.gif" alt="Văn phòng phẩm" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition">Văn phòng phẩm</span>
+                </a>
+
+                <a href="@Url.Action("Index", "Books")" class="flex flex-col items-center justify-center text-center px-4 py-2 hover:bg-blue-50 rounded-lg transition-all duration-300 group min-w-[160px]">
+                    <div class="w-20 h-20 mb-2 flex items-center justify-center">
+                        <img src="~/images/book.gif" alt="Sản phẩm mới" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition">Sản phẩm mới</span>
+                </a>
+
+                <a href="@Url.Action("Index", "Books", new { onSale = true })" class="flex flex-col items-center justify-center text-center px-4 py-2 hover:bg-blue-50 rounded-lg transition-all duration-300 group min-w-[160px]">
+                    <div class="w-20 h-20 mb-2 flex items-center justify-center">
+                        <img src="~/images/fire.gif" alt="Top Sale" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition">TOP SALE</span>
+                </a>
+
+                <a href="@Url.Action("Index", "Books")" class="flex flex-col items-center justify-center text-center px-4 py-2 hover:bg-blue-50 rounded-lg transition-all duration-300 group min-w-[160px]">
+                    <div class="w-20 h-20 mb-2 flex items-center justify-center">
+                        <img src="~/images/christmas-gift.gif" alt="Quà tặng" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition">Quà tặng</span>
+                </a>
+
+                <a href="@Url.Action("Index", "Books")" class="flex flex-col items-center justify-center text-center px-4 py-2 hover:bg-blue-50 rounded-lg transition-all duration-300 group min-w-[160px]">
+                    <div class="w-20 h-20 mb-2 flex items-center justify-center">
+                        <img src="~/images/sale.gif" alt="Cẩm nang ưu đãi" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition">Cẩm nang ưu đãi</span>
+                </a>
+
+                <a href="@Url.Action("Index", "Books")" class="flex flex-col items-center justify-center text-center px-4 py-2 hover:bg-blue-50 rounded-lg transition-all duration-300 group min-w-[160px]">
+                    <div class="w-20 h-20 mb-2 flex items-center justify-center">
+                        <img src="~/images/track-order.gif" alt="Kiểm tra đơn hàng" class="max-w-full max-h-full object-contain">
+                    </div>
+                    <span class="text-sm font-medium text-gray-700 group-hover:text-blue-600 transition">Kiểm tra đơn hàng</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Banner Image -->
+<div class="w-full bg-white mb-8">
+    <div class="container mx-auto px-1">
+        <div class="rounded-lg overflow-hidden shadow-md">
+            <img src="~/images/bia1.png" alt="Banner" class="w-full h-auto object-cover">
+        </div>
+    </div>
+</div>
+
+<!-- Latest Books Section with Padding -->
+<div class="px-8">
+    <!-- Section Header -->
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900">
+           Sách mới nhất
+        </h2>
+    </div>
+
+    <!-- Books Grid - Only 5 Products  -->
+    <div class="grid grid-cols-5 gap-4 mb-8">
+    @foreach (var item in Model.Take(5))
+    {
+        <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col group hover:shadow-xl hover:scale-105">
+            <div class="relative pb-[133%] overflow-hidden bg-gray-100">
+                <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                     alt="@item.Title" 
+                     class="absolute inset-0 w-full h-full object-cover" />
+                
+                <div class="absolute bottom-2 left-2 bg-blue-500 text-white px-2 py-1 rounded-md text-xs font-bold flex items-center gap-1 z-10">
+                    <i class="fas fa-fire"></i>
+                    <span>New</span>
+                </div>
+            </div>
+            
+            <div class="p-3 flex flex-col flex-1 bg-white">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2 line-clamp-2 min-h-[40px]" title="@item.Title">
+                    @item.Title
+                </h3>
+                
+                <p class="text-lg font-bold text-blue-600 mb-4">
+                    @item.Price.ToString("N0")₫
+                </p>
+                
+                <div class="mt-auto">
+                    <a href="@Url.Action("Details", "Books", new { id = item.BookID })" 
+                       class="w-full bg-white border border-gray-300 text-gray-700 py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-sm font-medium flex items-center justify-center gap-1">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                        <span>Chi tiết</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+    <!-- See More Section -->
+    <div class="flex justify-center mb-8">
+        <a href="@Url.Action("Index", "Books")" class="inline-flex items-center gap-2 px-6 py-2 border-2 border-blue-500 text-blue-600 rounded-lg hover:bg-blue-500 hover:text-white transition-all duration-300 text-sm font-medium">
+            <span>Xem thêm sách mới</span>
+            <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Promotion Banner -->
+<div class="w-full mb-8">
+    <div class="container mx-auto px-1">
+        <div class="rounded-lg overflow-hidden shadow-md">
+            <img src="~/images/bia2.png" alt="Promotion Banner" class="w-full h-auto object-cover">
+        </div>
+    </div>
+</div>
+
+<!-- Sale Books Section with Padding -->
+<div class="px-8">
+    <!-- Section Header with Filter Buttons -->
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-900">
+            <i class="fas fa-fire text-red-500 mr-2"></i>Khuyến mãi
+        </h2>
+        
+        <!-- Filter Buttons - Pill shaped style on the right -->
+        <div class="flex gap-2">
+            <button onclick="filterPromo('books')" 
+                    id="promo-books-btn"
+                    class="promo-filter-btn active px-6 py-2 rounded-full border-2 border-gray-800 bg-gray-800 text-white font-medium transition-all duration-300 hover:bg-gray-700">
+                Sách
+            </button>
+            <button onclick="filterPromo('products')" 
+                    id="promo-products-btn"
+                    class="promo-filter-btn px-6 py-2 rounded-full border-2 border-gray-300 bg-white text-gray-700 font-medium transition-all duration-300 hover:border-gray-400">
+                Sản phẩm khác
+            </button>
+        </div>
+    </div>
+
+    <!-- Books Grid with Discounts -->
+    <div id="promo-books" class="promo-section grid grid-cols-5 gap-4 mb-8">
+    @{
+        var saleBooks = ViewBag.SaleBooks as List<DA_LTW.Models.Book>;
+        var priceInfoDict = ViewBag.PriceInfo as Dictionary<int, DA_LTW.Helpers.BookPriceInfo>;
+        
+        if (saleBooks != null && saleBooks.Any())
+        {
+            foreach (var item in saleBooks)
+            {
+                var priceInfo = priceInfoDict != null && priceInfoDict.ContainsKey(item.BookID) ? priceInfoDict[item.BookID] : null;
+                
+        <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col group hover:shadow-xl hover:scale-105">
+            <div class="relative pb-[133%] overflow-hidden bg-gray-100">
+                <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : item.Image)" 
+                     alt="@item.Title" 
+                     class="absolute inset-0 w-full h-full object-cover" />
+                
+                @if (priceInfo != null && priceInfo.HasDiscount)
+                {
+                    <div class="absolute top-2 left-2 z-10">
+                        <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg">
+                            <span class="text-xs font-bold">-@priceInfo.DiscountPercent%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <div class="p-3 flex flex-col flex-1 bg-white">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2 line-clamp-2 min-h-[40px]" title="@item.Title">
+                    @item.Title
+                </h3>
+                
+                @if (priceInfo != null && priceInfo.HasDiscount)
+                {
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <p class="text-lg font-bold text-red-600">
+                                @priceInfo.FinalPrice.ToString("N0")₫
+                            </p>
+                        </div>
+                        <p class="text-sm text-gray-400 line-through">
+                            @priceInfo.OriginalPrice.ToString("N0")₫
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <p class="text-lg font-bold text-red-600">
+                            @item.Price.ToString("N0")₫
+                        </p>
+                    </div>
+                }
+                
+                <a href="@Url.Action("Details", "Books", new { id = item.BookID })" 
+                   class="mt-auto w-full bg-white border border-gray-300 text-gray-700 py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-sm font-medium">
+                    Chi tiết
+                </a>
+            </div>
+        </div>
+            }
+        }
+        else
+        {
+            <div class="col-span-5 text-center py-12 text-gray-500">
+                <i class="fas fa-inbox text-4xl mb-4"></i>
+                <p>Không có sản phẩm giảm giá</p>
+            </div>
+        }
+    }
+    </div>
+
+    <!-- Products Grid - Hidden by default -->
+    <div id="promo-products" class="promo-section hidden grid grid-cols-5 gap-4 mb-8">
+    @{
+        var saleProducts = ViewBag.SaleProducts as List<DA_LTW.Models.Product>;
+        
+        if (saleProducts != null && saleProducts.Any())
+        {
+            foreach (var product in saleProducts)
+            {
+        <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col group hover:shadow-xl hover:scale-105">
+            <div class="relative pb-[133%] overflow-hidden bg-gray-100">
+                <img src="@(string.IsNullOrEmpty(product.Image) ? "https://via.placeholder.com/300x400?text=No+Image" : product.Image)" 
+                     alt="@product.Name" 
+                     class="absolute inset-0 w-full h-full object-cover" />
+                
+                @if (product.DiscountPercent.HasValue && product.DiscountPercent > 0)
+                {
+                    <div class="absolute top-2 left-2 z-10">
+                        <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-3 py-1 rounded-lg shadow-lg">
+                            <span class="text-xs font-bold">-@product.DiscountPercent%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <div class="p-3 flex flex-col flex-1 bg-white">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2 line-clamp-2 min-h-[40px]" title="@product.Name">
+                    @product.Name
+                </h3>
+                
+                @if (product.HasDiscount)
+                {
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <p class="text-lg font-bold text-red-600">
+                                @product.FinalPrice.ToString("N0")₫
+                            </p>
+                        </div>
+                        <p class="text-sm text-gray-400 line-through">
+                            @product.Price.ToString("N0")₫
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <p class="text-lg font-bold text-red-600">
+                            @product.Price.ToString("N0")₫
+                        </p>
+                    </div>
+                }
+                
+                <a href="@Url.Action("Details", "Products", new { id = product.ProductID })" 
+                   class="mt-auto w-full bg-white border border-gray-300 text-gray-700 py-2 rounded-full text-center hover:bg-blue-600 hover:text-white hover:border-blue-600 transition-all duration-300 text-sm font-medium">
+                    Chi tiết
+                </a>
+            </div>
+        </div>
+            }
+        }
+        else
+        {
+            <div class="col-span-5 text-center py-12 text-gray-500">
+                <i class="fas fa-inbox text-4xl mb-4"></i>
+                <p>Không có văn phòng phẩm giảm giá</p>
+            </div>
+        }
+    }
+    </div>
+
+    <!-- See More Section - Dynamic based on active filter -->
+    <div class="flex justify-center mb-8">
+        <a id="promo-see-more-link" href="@Url.Action("Index", "Books", new { onSale = true })" class="inline-flex items-center gap-2 px-6 py-2 border-2 border-red-500 text-red-600 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-300 text-sm font-medium">
+            <span id="promo-see-more-text">Xem thêm sách khuyến mãi</span>
+            <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Other Products Section -->
+<!-- Banner Image -->
+<div class="px-8 mb-8">
+    <img src="~/images/bia3.png" alt="Văn phòng phẩm Banner" class="w-full h-auto rounded-lg shadow-md" />
+</div>
+
+<div class="px-8 mb-12">
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900">
+           Sản phẩm khác
+        </h2>
+        <p class="text-gray-600 mt-2">Văn phòng phẩm, figure, bookmark và đồ chơi</p>
+    </div>
+
+    <div class="grid grid-cols-5 gap-4 mb-8">
+    @{
+        var products = ViewBag.Products as List<DA_LTW.Models.Product>;
+        
+        if (products != null && products.Any())
+        {
+            foreach (var product in products)
+            {
+                // Get category name and determine color based on category
+                var categoryName = product.Category?.Name ?? "Khác";
+                var categoryColor = "bg-gray-100 text-gray-700"; // Default
+                
+                // Set color based on category name
+                switch (categoryName)
+                {
+                    case "Văn phòng phẩm":
+                        categoryColor = "bg-blue-100 text-blue-700";
+                        break;
+                    case "Figure":
+                        categoryColor = "bg-purple-100 text-purple-700";
+                        break;
+                    case "Bookmark":
+                        categoryColor = "bg-green-100 text-green-700";
+                        break;
+                    case "Đồ chơi":
+                        categoryColor = "bg-pink-100 text-pink-700";
+                        break;
+                }
+                
+        <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col group hover:shadow-xl hover:scale-105">
+            <div class="relative pb-[100%] overflow-hidden bg-gray-100">
+                <img src="@(string.IsNullOrEmpty(product.Image) ? "https://via.placeholder.com/300x300?text=No+Image" : product.Image)" 
+                     alt="@product.Name" 
+                     class="absolute inset-0 w-full h-full object-cover" />
+                
+                <div class="absolute top-2 left-2 z-10">
+                    <span class="@categoryColor px-3 py-1 rounded-lg text-xs font-bold shadow-md">
+                        @categoryName
+                    </span>
+                </div>
+                
+                @if (product.HasDiscount)
+                {
+                    <div class="absolute top-2 right-2 z-10">
+                        <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-2 py-1 rounded-lg shadow-lg">
+                            <span class="text-xs font-bold">-@product.DiscountPercent%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <div class="p-3 flex flex-col flex-1 bg-white">
+                @if (!string.IsNullOrEmpty(product.Brand))
+                {
+                    <p class="text-xs text-gray-500 mb-1">@product.Brand</p>
+                }
+                
+                <h3 class="text-sm font-semibold text-gray-800 mb-2 line-clamp-2 min-h-[40px]" title="@product.Name">
+                    @product.Name
+                </h3>
+                
+                @if (product.HasDiscount)
+                {
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <p class="text-lg font-bold text-red-600">
+                                @product.FinalPrice.ToString("N0")₫
+                            </p>
+                        </div>
+                        <p class="text-xs text-gray-400 line-through">
+                            @product.Price.ToString("N0")₫
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-lg font-bold text-blue-600 mb-3">
+                        @product.Price.ToString("N0")₫
+                    </p>
+                }
+                
+                <div class="mt-auto">
+                    <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2">
+                        <i class="fas fa-shopping-cart text-sm"></i>
+                        <span class="text-sm">Thêm vào giỏ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+            }
+        }
+    }
+    </div>
+
+    <div class="flex justify-center mb-8">
+        <a href="@Url.Action("Index", "Products")" class="inline-flex items-center gap-2 px-6 py-2 border-2 border-purple-500 text-purple-600 rounded-lg hover:bg-purple-500 hover:text-white transition-all duration-300 text-sm font-medium">
+            <span>Xem thêm sản phẩm</span>
+            <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Carousel Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const track = document.querySelector('.carousel-track');
+        const slides = document.querySelectorAll('.carousel-slide');
+        const prevBtn = document.querySelector('.carousel-prev');
+        const nextBtn = document.querySelector('.carousel-next');
+        const indicators = document.querySelectorAll('.carousel-indicator');
+        
+        let currentIndex = 0;
+        const slideWidth = slides[0].offsetWidth;
+        const totalSlides = 4; // Not counting clones
+        let autoplayInterval;
+
+        function updateCarousel(animate = true) {
+            if (!animate) {
+                track.style.transition = 'none';
+            } else {
+                track.style.transition = 'transform 0.5s ease-in-out';
+            }
+            
+            track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+            
+            // Update indicators
+            const indicatorIndex = currentIndex >= totalSlides ? currentIndex - totalSlides : currentIndex;
+            indicators.forEach((indicator, index) => {
+                if (index === indicatorIndex) {
+                    indicator.style.backgroundColor = '#3b82f6';
+                } else {
+                    indicator.style.backgroundColor = '#d1d5db';
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentIndex++;
+            updateCarousel();
+            
+            if (currentIndex >= totalSlides) {
+                setTimeout(() => {
+                    currentIndex = 0;
+                    updateCarousel(false);
+                }, 500);
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex === 0) {
+                currentIndex = totalSlides;
+                updateCarousel(false);
+                setTimeout(() => {
+                    currentIndex--;
+                    updateCarousel();
+                }, 50);
+            } else {
+                currentIndex--;
+                updateCarousel();
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', () => {
+            nextSlide();
+            resetAutoplay();
+        });
+
+        prevBtn.addEventListener('click', () => {
+            prevSlide();
+            resetAutoplay();
+        });
+
+        indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                currentIndex = index;
+                updateCarousel();
+                resetAutoplay();
+            });
+        });
+
+        // Autoplay
+        function startAutoplay() {
+            autoplayInterval = setInterval(nextSlide, 5000);
+        }
+
+        function resetAutoplay() {
+            clearInterval(autoplayInterval);
+            startAutoplay();
+        }
+
+        startAutoplay();
+        updateCarousel(false);
+    });
+
+    // Promo Filter Functionality
+    function filterPromo(type) {
+        // Get all sections
+        const booksSection = document.getElementById('promo-books');
+        const productsSection = document.getElementById('promo-products');
+        
+        // Get buttons
+        const booksBtn = document.getElementById('promo-books-btn');
+        const productsBtn = document.getElementById('promo-products-btn');
+        
+        if (type === 'books') {
+            // Show books, hide products
+            booksSection.classList.remove('hidden');
+            productsSection.classList.add('hidden');
+            
+            // Update button styles
+            booksBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
+            booksBtn.classList.add('bg-gray-800', 'text-white', 'border-gray-800');
+            
+            productsBtn.classList.remove('bg-gray-800', 'text-white', 'border-gray-800');
+            productsBtn.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
+        } else {
+                        break;
+                    case "Đồ chơi":
+                        categoryColor = "bg-pink-100 text-pink-700";
+                        break;
+                }
+                
+        <div class="bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 flex flex-col group hover:shadow-xl hover:scale-105">
+            <div class="relative pb-[100%] overflow-hidden bg-gray-100">
+                <img src="@(string.IsNullOrEmpty(product.Image) ? "https://via.placeholder.com/300x300?text=No+Image" : product.Image)" 
+                     alt="@product.Name" 
+                     class="absolute inset-0 w-full h-full object-cover" />
+                
+                <div class="absolute top-2 left-2 z-10">
+                    <span class="@categoryColor px-3 py-1 rounded-lg text-xs font-bold shadow-md">
+                        @categoryName
+                    </span>
+                </div>
+                
+                @if (product.HasDiscount)
+                {
+                    <div class="absolute top-2 right-2 z-10">
+                        <div class="bg-gradient-to-br from-red-500 to-pink-600 text-white px-2 py-1 rounded-lg shadow-lg">
+                            <span class="text-xs font-bold">-@product.DiscountPercent%</span>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <div class="p-3 flex flex-col flex-1 bg-white">
+                @if (!string.IsNullOrEmpty(product.Brand))
+                {
+                    <p class="text-xs text-gray-500 mb-1">@product.Brand</p>
+                }
+                
+                <h3 class="text-sm font-semibold text-gray-800 mb-2 line-clamp-2 min-h-[40px]" title="@product.Name">
+                    @product.Name
+                </h3>
+                
+                @if (product.HasDiscount)
+                {
+                    <div class="mb-3">
+                        <div class="flex items-center gap-2 mb-1">
+                            <p class="text-lg font-bold text-red-600">
+                                @product.FinalPrice.ToString("N0")₫
+                            </p>
+                        </div>
+                        <p class="text-xs text-gray-400 line-through">
+                            @product.Price.ToString("N0")₫
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-lg font-bold text-blue-600 mb-3">
+                        @product.Price.ToString("N0")₫
+                    </p>
+                }
+                
+                <div class="mt-auto">
+                    <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center gap-2">
+                        <i class="fas fa-shopping-cart text-sm"></i>
+                        <span class="text-sm">Thêm vào giỏ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+            }
+        }
+    }
+    </div>
+
+    <div class="flex justify-center mb-8">
+        <a id="seeMoreLink" href="@Url.Action("Index", "Products")" class="inline-flex items-center gap-2 px-6 py-2 border-2 border-purple-500 text-purple-600 rounded-lg hover:bg-purple-500 hover:text-white transition-all duration-300 text-sm font-medium">
+            <span>Xem thêm sản phẩm</span>
+            <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Carousel Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const track = document.querySelector('.carousel-track');
+        const slides = document.querySelectorAll('.carousel-slide');
+        const prevBtn = document.querySelector('.carousel-prev');
+        const nextBtn = document.querySelector('.carousel-next');
+        const indicators = document.querySelectorAll('.carousel-indicator');
+        
+        let currentIndex = 0;
+        const slideWidth = slides[0].offsetWidth;
+        const totalSlides = 4; // Not counting clones
+        let autoplayInterval;
+
+        function updateCarousel(animate = true) {
+            if (!animate) {
+                track.style.transition = 'none';
+            } else {
+                track.style.transition = 'transform 0.5s ease-in-out';
+            }
+            
+            track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+            
+            // Update indicators
+            const indicatorIndex = currentIndex >= totalSlides ? currentIndex - totalSlides : currentIndex;
+            indicators.forEach((indicator, index) => {
+                if (index === indicatorIndex) {
+                    indicator.style.backgroundColor = '#3b82f6';
+                } else {
+                    indicator.style.backgroundColor = '#d1d5db';
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentIndex++;
+            updateCarousel();
+            
+            if (currentIndex >= totalSlides) {
+                setTimeout(() => {
+                    currentIndex = 0;
+                    updateCarousel(false);
+                }, 500);
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex === 0) {
+                currentIndex = totalSlides;
+                updateCarousel(false);
+                setTimeout(() => {
+                    currentIndex--;
+                    updateCarousel();
+                }, 50);
+            } else {
+                currentIndex--;
+                updateCarousel();
+            }
+        }
+
+        // Event Listeners
+        nextBtn.addEventListener('click', () => {
+            nextSlide();
+            resetAutoplay();
+        });
+
+        prevBtn.addEventListener('click', () => {
+            prevSlide();
+            resetAutoplay();
+        });
+
+        indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                currentIndex = index;
+                updateCarousel();
+                resetAutoplay();
+            });
+        });
+
+        // Autoplay
+        function startAutoplay() {
+            autoplayInterval = setInterval(nextSlide, 5000);
+        }
+
+        function resetAutoplay() {
+            clearInterval(autoplayInterval);
+            startAutoplay();
+        }
+
+        startAutoplay();
+        updateCarousel(false);
+    });
+
+    // Promo Filter Functionality
+    function filterPromo(type) {
+        // Get all sections
+        const booksSection = document.getElementById('promo-books');
+        const productsSection = document.getElementById('promo-products');
+        
+        // Get buttons
+        const booksBtn = document.getElementById('promo-books-btn');
+        const productsBtn = document.getElementById('promo-products-btn');
+        
+        // Get the "See More" link
+        const seeMoreLink = document.getElementById('seeMoreLink');
+
+        if (type === 'books') {
+            // Show books, hide products
+            booksSection.classList.remove('hidden');
+            productsSection.classList.add('hidden');
+            
+            // Update button styles
+            booksBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
+            booksBtn.classList.add('bg-gray-800', 'text-white', 'border-gray-800');
+            
+            productsBtn.classList.remove('bg-gray-800', 'text-white', 'border-gray-800');
+            productsBtn.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
+
+            // Update "See More" link for books
+            if (seeMoreLink) {
+                seeMoreLink.href = '@Url.Action("Index", "Books")'; // Assuming a "Books" controller/action
+                seeMoreLink.querySelector('span').textContent = 'Xem thêm sách';
+            }
+        } else {
+            // Show products, hide books
+            booksSection.classList.add('hidden');
+            productsSection.classList.remove('hidden');
+            
+            // Update button styles
+            productsBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
+            productsBtn.classList.add('bg-gray-800', 'text-white', 'border-gray-800');
+            
+            booksBtn.classList.remove('bg-gray-800', 'text-white', 'border-gray-800');
+            booksBtn.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
+
+            // Update "See More" link for products
+            if (seeMoreLink) {
+                seeMoreLink.href = '@Url.Action("Index", "Products")';
+                seeMoreLink.querySelector('span').textContent = 'Xem thêm sản phẩm';
+            }
+        }
+    }
+</script>
+}

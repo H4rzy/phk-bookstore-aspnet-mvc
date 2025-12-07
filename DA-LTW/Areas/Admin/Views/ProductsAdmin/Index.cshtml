@@ -1,0 +1,497 @@
+@model IEnumerable<DA_LTW.Models.Product>
+
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+}
+
+<!-- Admin Breadcrumb -->
+<div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded">
+    <div class="flex items-center text-sm">
+        <a href="@Url.Action("Index", "HomeAdmin")" class="text-blue-600 hover:text-blue-800">
+            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+        </a>
+        <i class="fas fa-chevron-right text-gray-400 mx-2"></i>
+        <span class="text-gray-700 font-semibold">Quản lý sản phẩm</span>
+    </div>
+</div>
+
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded">
+        <i class="fas fa-check-circle mr-2"></i>@TempData["SuccessMessage"]
+    </div>
+}
+
+<!-- Header -->
+<h1 class="text-3xl font-bold text-gray-900 mb-6">Quản lý sản phẩm</h1>
+
+<!-- Tabs Navigation -->
+<div class="mb-6">
+    <div class="border-b border-gray-200">
+        <nav class="-mb-px flex space-x-8">
+            <button onclick="switchTab('products')" id="tab-products" class="tab-button border-b-2 border-blue-500 py-4 px-1 text-blue-600 font-medium">
+                <i class="fas fa-box mr-2"></i>Sản phẩm
+            </button>
+            <button onclick="switchTab('management')" id="tab-management" class="tab-button border-b-2 border-transparent py-4 px-1 text-gray-500 hover:text-gray-700 hover:border-gray-300 font-medium">
+                <i class="fas fa-cog mr-2"></i>Thương hiệu & Loại sản phẩm
+            </button>
+        </nav>
+    </div>
+</div>
+
+<!-- Products Tab Content -->
+<div id="content-products" class="tab-content">
+    <!-- Add Product Button -->
+    <div class="flex justify-end mb-6">
+        <a href="@Url.Action("Create")" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition font-medium">
+            <i class="fas fa-plus mr-2"></i> Thêm sản phẩm mới
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        @using (Html.BeginForm("Index", "ProductsAdmin", FormMethod.Get, new { @class = "space-y-4" }))
+        {
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <input type="text" 
+                           name="searchString" 
+                           value="@ViewBag.SearchString" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                           placeholder="Tìm kiếm sản phẩm..." />
+                </div>
+                <div>
+                    @Html.DropDownList("categoryId", 
+                        (SelectList)ViewBag.Categories, 
+                        "Tất cả danh mục", 
+                        new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" })
+                </div>
+                <div>
+                    @Html.DropDownList("brandId", 
+                        (SelectList)ViewBag.Brands, 
+                        "Tất cả thương hiệu", 
+                        new { @class = "w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" })
+                </div>
+                <div>
+                    <button type="submit" class="w-full bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition">
+                        <i class="fas fa-search mr-2"></i> Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Products Table -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hình ảnh</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tên sản phẩm</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Danh mục</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thương hiệu</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Giá</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Giảm giá</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tồn kho</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Trạng thái</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <img src="@(string.IsNullOrEmpty(item.Image) ? "https://via.placeholder.com/60x60" : item.Image)" 
+                                     alt="@item.Name" 
+                                     class="h-16 w-16 object-cover rounded" />
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">@item.Name</div>
+                            </td>
+                            <td class="px-6 py-4" style="padding-left: 0px; padding-right:0px">
+                                <span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                    @(item.Category != null ? item.Category.Name : "N/A")
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                    @(item.Brand != null ? item.Brand.Name : "N/A")
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                @if (item.HasDiscount)
+                                {
+                                    <div class="text-sm">
+                                        <div class="text-gray-500 line-through">@item.Price.ToString("N0")₫</div>
+                                        <div class="font-semibold text-red-600">@item.FinalPrice.ToString("N0")₫</div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-sm font-semibold text-gray-900">@item.Price.ToString("N0")₫</div>
+                                }
+                            </td>
+                            <td class="px-6 py-4">
+                                @if (item.HasDiscount)
+                                {
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                        -@item.DiscountPercent%
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-gray-400 text-xs">—</span>
+                                }
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 text-xs font-semibold rounded-full @(item.Stock <= 5 ? "bg-red-100 text-red-800" : "bg-green-100 text-green-800")">
+                                    @item.Stock
+                                </span>
+                            </td>
+                            <td class="px-6 py-4" style="padding-left: 8px; padding-right: 8px;">
+                                @if (item.IsActive)
+                                {
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                        <i class="fas fa-check-circle mr-1"></i>Đang bán
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+                                        <i class="fas fa-times-circle mr-1"></i>Ngưng bán
+                                    </span>
+                                }
+                            </td>
+                            <td class="px-6 py-4 text-sm">
+                                <div class="flex space-x-2">
+                                    <a href="@Url.Action("Details", new { id = item.ProductID })" 
+                                       class="text-blue-600 hover:text-blue-800" 
+                                       title="Chi tiết">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="@Url.Action("Edit", new { id = item.ProductID })" 
+                                       class="text-green-600 hover:text-green-800" 
+                                       title="Sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="@Url.Action("Delete", new { id = item.ProductID })" 
+                                       class="text-red-600 hover:text-red-800" 
+                                       title="Xóa">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="px-6 py-8 text-center text-gray-500">
+                            Không tìm thấy sản phẩm nào
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4 text-gray-600 text-sm">
+        Tổng số: @Model.Count() sản phẩm
+    </div>
+</div>
+
+<!-- Brands & Categories Management Tab Content -->
+<div id="content-management" class="tab-content hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Categories Section -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-900">
+                    <i class="fas fa-tags text-purple-600 mr-2"></i>Quản lý loại sản phẩm
+                </h2>
+                <button onclick="showAddCategoryModal()" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition">
+                    <i class="fas fa-plus mr-1"></i>Thêm
+                </button>
+            </div>
+            <div id="categoriesList" class="space-y-2 max-h-96 overflow-y-auto">
+                <!-- Categories will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Brands Section -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-gray-900">
+                    <i class="fas fa-copyright text-indigo-600 mr-2"></i>Quản lý thương hiệu
+                </h2>
+                <button onclick="showAddBrandModalManagement()" class="bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600 transition">
+                    <i class="fas fa-plus mr-1"></i>Thêm
+                </button>
+            </div>
+            <div id="brandsList" class="space-y-2 max-h-96 overflow-y-auto">
+                <!-- Brands will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category Modal -->
+<div id="categoryModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">
+                <span id="categoryModalTitle">Thêm loại sản phẩm mới</span>
+            </h3>
+            <div class="space-y-3">
+                <input type="hidden" id="categoryId" />
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tên loại sản phẩm</label>
+                    <input type="text" id="categoryName" placeholder="Tên loại sản phẩm" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
+                </div>
+                <div id="categoryError" class="text-red-600 text-sm hidden"></div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-4">
+                <button type="button" onclick="hideCategoryModal()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400">
+                    Hủy
+                </button>
+                <button type="button" onclick="saveCategory()" class="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600">
+                    <i class="fas fa-save mr-1"></i>Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Brand Modal -->
+<div id="brandModalManagement" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">
+                <span id="brandModalTitle">Thêm thương hiệu mới</span>
+            </h3>
+            <div class="space-y-3">
+                <input type="hidden" id="brandId" />
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tên thương hiệu</label>
+                    <input type="text" id="brandName" placeholder="Tên thương hiệu" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Logo thương hiệu (URL)</label>
+                    <input type="text" id="brandImage" placeholder="https://example.com/logo.png" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+                    <p class="text-xs text-gray-500 mt-1">Không bắt buộc</p>
+                </div>
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="brandIsActive" checked class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded" />
+                        <span class="ml-2 text-sm text-gray-700">Đang hoạt động</span>
+                    </label>
+                </div>
+                <div id="brandError" class="text-red-600 text-sm hidden"></div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-4">
+                <button type="button" onclick="hideBrandModalManagement()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400">
+                    Hủy
+                </button>
+                <button type="button" onclick="saveBrand()" class="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600">
+                    <i class="fas fa-save mr-1"></i>Lưu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(el => {
+                el.classList.remove('border-blue-500', 'text-blue-600');
+                el.classList.add('border-transparent', 'text-gray-500');
+            });
+
+            // Show selected tab
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.remove('border-transparent', 'text-gray-500');
+            document.getElementById('tab-' + tabName).classList.add('border-blue-500', 'text-blue-600');
+
+            // Load data for management tab
+            if (tabName === 'management') {
+                loadCategories();
+                loadBrands();
+            }
+        }
+
+        // Category functions
+        function loadCategories() {
+            $.get('@Url.Action("GetCategories", "ProductsAdmin")', function(data) {
+                var html = '';
+                data.forEach(function(cat) {
+                    html += '<div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100">';
+                    html += '<span class="font-medium text-gray-900">' + cat.Name + '</span>';
+                    html += '<div class="flex space-x-2">';
+                    html += '<button onclick="editCategory(' + cat.ProductCategoryId + ', \'' + cat.Name + '\')" class="text-blue-600 hover:text-blue-800" title="Sửa"><i class="fas fa-edit"></i></button>';
+                    html += '<button onclick="deleteCategory(' + cat.ProductCategoryId + ')" class="text-red-600 hover:text-red-800" title="Xóa"><i class="fas fa-trash"></i></button>';
+                    html += '</div></div>';
+                });
+                $('#categoriesList').html(html || '<p class="text-gray-500 text-center py-4">Chưa có loại sản phẩm nào</p>');
+            });
+        }
+
+        function showAddCategoryModal() {
+            $('#categoryModalTitle').text('Thêm loại sản phẩm mới');
+            $('#categoryId').val('');
+            $('#categoryName').val('');
+            $('#categoryError').addClass('hidden');
+            $('#categoryModal').removeClass('hidden');
+        }
+
+        function editCategory(id, name) {
+            $('#categoryModalTitle').text('Sửa loại sản phẩm');
+            $('#categoryId').val(id);
+            $('#categoryName').val(name);
+            $('#categoryError').addClass('hidden');
+            $('#categoryModal').removeClass('hidden');
+        }
+
+        function hideCategoryModal() {
+            $('#categoryModal').addClass('hidden');
+        }
+
+        function saveCategory() {
+            var id = $('#categoryId').val();
+            var name = $('#categoryName').val().trim();
+            var errorDiv = $('#categoryError');
+
+            if (!name) {
+                errorDiv.text('Vui lòng nhập tên loại sản phẩm').removeClass('hidden');
+                return;
+            }
+
+            var url = id ? '@Url.Action("UpdateCategory", "ProductsAdmin")' : '@Url.Action("AddCategory", "ProductsAdmin")';
+            
+            $.post(url, { id: id, name: name }, function(result) {
+                if (result.success) {
+                    hideCategoryModal();
+                    loadCategories();
+                    alert(id ? 'Đã cập nhật loại sản phẩm thành công!' : 'Đã thêm loại sản phẩm thành công!');
+                } else {
+                    errorDiv.text(result.message || 'Có lỗi xảy ra').removeClass('hidden');
+                }
+            });
+        }
+
+        function deleteCategory(id) {
+            if (!confirm('Bạn có chắc chắn muốn xóa loại sản phẩm này?')) return;
+            
+            $.post('@Url.Action("DeleteCategory", "ProductsAdmin")', { id: id }, function(result) {
+                if (result.success) {
+                    loadCategories();
+                    alert('Đã xóa loại sản phẩm thành công!');
+                } else {
+                    alert(result.message || 'Có lỗi xảy ra');
+                }
+            });
+        }
+
+        // Brand functions
+        function loadBrands() {
+            $.get('@Url.Action("GetBrands", "ProductsAdmin")', function(data) {
+                var html = '';
+                data.forEach(function(brand) {
+                    html += '<div class="flex justify-between items-center p-3 bg-indigo-50 rounded-lg hover:bg-indigo-100">';
+                    html += '<div class="flex items-center space-x-3">';
+                    if (brand.Image) {
+                        html += '<img src="' + brand.Image + '" alt="' + brand.Name + '" class="h-8 w-8 object-contain rounded" />';
+                    }
+                    html += '<span class="font-medium text-gray-900">' + brand.Name + '</span>';
+                    html += '</div>';
+                    html += '<div class="flex space-x-2">';
+                    html += '<button onclick=\'editBrand(' + JSON.stringify(brand) + ')\' class="text-blue-600 hover:text-blue-800" title="Sửa"><i class="fas fa-edit"></i></button>';
+                    html += '<button onclick="deleteBrand(' + brand.BrandID + ')" class="text-red-600 hover:text-red-800" title="Xóa"><i class="fas fa-trash"></i></button>';
+                    html += '</div></div>';
+                });
+                $('#brandsList').html(html || '<p class="text-gray-500 text-center py-4">Chưa có thương hiệu nào</p>');
+            });
+        }
+
+        function showAddBrandModalManagement() {
+            $('#brandModalTitle').text('Thêm thương hiệu mới');
+            $('#brandId').val('');
+            $('#brandName').val('');
+            $('#brandImage').val('');
+            $('#brandIsActive').prop('checked', true);
+            $('#brandError').addClass('hidden');
+            $('#brandModalManagement').removeClass('hidden');
+        }
+
+        function editBrand(brand) {
+            $('#brandModalTitle').text('Sửa thương hiệu');
+            $('#brandId').val(brand.BrandID);
+            $('#brandName').val(brand.Name);
+            $('#brandImage').val(brand.Image || '');
+            $('#brandIsActive').prop('checked', brand.IsActive);
+            $('#brandError').addClass('hidden');
+            $('#brandModalManagement').removeClass('hidden');
+        }
+
+        function hideBrandModalManagement() {
+            $('#brandModalManagement').addClass('hidden');
+        }
+
+        function saveBrand() {
+            var id = $('#brandId').val();
+            var name = $('#brandName').val().trim();
+            var image = $('#brandImage').val().trim();
+            var isActive = $('#brandIsActive').is(':checked');
+            var errorDiv = $('#brandError');
+
+            if (!name) {
+                errorDiv.text('Vui lòng nhập tên thương hiệu').removeClass('hidden');
+                return;
+            }
+
+            var url = id ? '@Url.Action("UpdateBrand", "ProductsAdmin")' : '@Url.Action("AddBrand", "ProductsAdmin")';
+            
+            $.post(url, { id: id, name: name, image: image, isActive: isActive }, function(result) {
+                if (result.success) {
+                    hideBrandModalManagement();
+                    loadBrands();
+                    alert(id ? 'Đã cập nhật thương hiệu thành công!' : 'Đã thêm thương hiệu thành công!');
+                } else {
+                    errorDiv.text(result.message || 'Có lỗi xảy ra').removeClass('hidden');
+                }
+            });
+        }
+
+        function deleteBrand(id) {
+            if (!confirm('Bạn có chắc chắn muốn xóa thương hiệu này?')) return;
+            
+            $.post('@Url.Action("DeleteBrand", "ProductsAdmin")', { id: id }, function(result) {
+                if (result.success) {
+                    loadBrands();
+                    alert('Đã xóa thương hiệu thành công!');
+                } else {
+                    alert(result.message || 'Có lỗi xảy ra');
+                }
+            });
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.id === 'categoryModal') {
+                hideCategoryModal();
+            }
+            if (event.target.id === 'brandModalManagement') {
+                hideBrandModalManagement();
+            }
+        }
+    </script>
+}
