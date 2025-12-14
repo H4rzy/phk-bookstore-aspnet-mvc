@@ -361,3 +361,15 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# ASP.NET MVC Specific
+App_Data/
+*.mdf
+*.ldf
+
+# User-specific connection strings (each developer configures their own)
+**/Web.config.user
+
+# Ensure packages folder is completely ignored
+packages/
+!packages/repositories.config

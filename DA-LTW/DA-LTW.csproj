@@ -160,6 +160,14 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="App_Data\app_data\BookstoreDB_CodeFirst.mdf" />
+    <Content Include="App_Data\app_data\BookstoreDB_CodeFirst_log.ldf">
+      <DependentUpon>BookstoreDB_CodeFirst.mdf</DependentUpon>
+    </Content>
+    <Content Include="App_Data\BookstoreDB_CodeFirst.mdf" />
+    <Content Include="App_Data\BookstoreDB_CodeFirst_log.ldf">
+      <DependentUpon>BookstoreDB_CodeFirst.mdf</DependentUpon>
+    </Content>
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -182,6 +190,7 @@
     <Content Include="images\AB.png" />
     <Content Include="images\ABG1.png" />
     <Content Include="images\ABG2.png" />
+    <Content Include="images\AboutUsBG.png" />
     <Content Include="images\adminbanner %282%29.png" />
     <Content Include="images\adminbanner.png" />
     <Content Include="images\adminbanner3.png" />
@@ -210,6 +219,7 @@
     <Content Include="images\logo.png" />
     <Content Include="images\menudungcu.jpg" />
     <Content Include="images\menusach.jpg" />
+    <Content Include="images\nh_n_th_m_qu__t__ph__ng_nam__8_b_b2bd008b932448589b9ba4998a04bd45.png" />
     <Content Include="images\pen %281%29.png" />
     <Content Include="images\pencil-case.png" />
     <Content Include="images\performance.png" />
@@ -432,7 +442,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="App_Data\" />
     <Folder Include="Areas\Admin\Views\AdminHome\" />
   </ItemGroup>
   <ItemGroup>
