@@ -25,6 +25,8 @@ namespace DA_LTW.Controllers
                 Session["CartCount"] = cartCount;
             }
 
+            
+
             // Get all books with related data
             var books = db.Books
                 .Include(b => b.Category)
