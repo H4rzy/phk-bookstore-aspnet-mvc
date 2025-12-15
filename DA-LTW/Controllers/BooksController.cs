@@ -18,7 +18,7 @@ namespace DA_LTW.Controllers
         public ActionResult Index(string searchString, int? categoryId, int? authorId, int? genreId, int? minPrice, int? maxPrice, bool? onSale, string sortBy, int page = 1, int pageSize = 20)
         {
             // Load cart count for header badge
-            if (User.Identity.IsAuthenticated)
+            if (User?.Identity != null && User.Identity.IsAuthenticated)
             {
                 var userId = User.Identity.GetUserId();
                 var cartCount = db.Carts.Where(c => c.UserId == userId).Sum(c => (int?)c.Quantity) ?? 0;
