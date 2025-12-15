@@ -11,15 +11,30 @@ namespace DA_LTW.Filters
     {
         public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
-            if (filterContext.HttpContext.User.Identity.IsAuthenticated)
+            // Defensive null checks to prevent NullReferenceException
+            if (filterContext?.HttpContext?.User?.Identity != null && 
+                filterContext.HttpContext.User.Identity.IsAuthenticated)
             {
-                var userManager = filterContext.HttpContext.GetOwinContext().GetUserManager<ApplicationUserManager>();
-                var userId = filterContext.HttpContext.User.Identity.GetUserId();
-                var user = userManager.FindById(userId);
-
-                if (user != null)
+                try
                 {
-                    filterContext.Controller.ViewBag.UserFullName = user.FullName;
+                    var userManager = filterContext.HttpContext.GetOwinContext()?.GetUserManager<ApplicationUserManager>();
+                    if (userManager != null)
+                    {
+                        var userId = filterContext.HttpContext.User.Identity.GetUserId();
+                        if (!string.IsNullOrEmpty(userId))
+                        {
+                            var user = userManager.FindById(userId);
+                            if (user != null)
+                            {
+                                filterContext.Controller.ViewBag.UserFullName = user.FullName;
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Log but don't throw - this is not critical
+                    System.Diagnostics.Debug.WriteLine($"UserInfoActionFilter error: {ex.Message}");
                 }
             }
 

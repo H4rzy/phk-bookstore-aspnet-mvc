@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>✅ UPLOAD TEST</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #27ae60;
+            margin: 0 0 20px 0;
+        }
+
+        .time {
+            font-size: 24px;
+            color: #3498db;
+            font-weight: bold;
+            padding: 20px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <h1>✅ WEBSITE ĐANG HOẠT ĐỘNG!</h1>
+        <p>Nếu bạn thấy trang này = Files đã được upload thành công</p>
+        <div class="time" id="time"></div>
+
+        <div class="info">
+            <strong>⚠️ QUAN TRỌNG:</strong><br>
+            Nếu bạn thấy trang này nhưng homepage vẫn bị 500, nghĩa là:<br>
+            ✅ IIS hoạt động bình thường<br>
+            ✅ Files đã upload<br>
+            ❌ Vấn đề: MVC hoặc DATABASE
+        </div>
+
+        <h3>Test theo thứ tự:</h3>
+        <ol style="text-align: left;">
+            <li><a href="/test-check.html">Test này (đang xem)</a> ✅</li>
+            <li><a href="/test-minimal.aspx">Test ASP.NET runtime</a></li>
+            <li><a href="/">Test MVC Homepage</a></li>
+        </ol>
+    </div>
+
+    <script>
+        function updateTime() {
+            document.getElementById('time').textContent =
+                'Client time: ' + new Date().toLocaleString('vi-VN');
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+
+</html>

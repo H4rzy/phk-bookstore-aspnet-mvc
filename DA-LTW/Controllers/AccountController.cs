@@ -10,6 +10,11 @@ using Microsoft.Owin.Security;
 
 namespace DA_LTW.Controllers
 {
+    /// <summary>
+    /// AccountController - Xử lý đăng nhập, đăng ký, và quản lý tài khoản
+    /// TẤT CẢ các action public (Login, Register) đều có [AllowAnonymous]
+    /// </summary>
+    [AllowAnonymous] // Mặc định cho phép anonymous truy cập toàn bộ controller
     public class AccountController : Controller
     {
         private ApplicationSignInManager _signInManager;
@@ -57,17 +62,28 @@ namespace DA_LTW.Controllers
             }
         }
 
-        //
-        // GET: /Account/Login
+        // ============================================
+        // LOGIN - GET
+        // ============================================
+        [HttpGet]
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
+            // Defensive null checks
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+            
+            // Simplified returnUrl handling - just pass through
             ViewBag.ReturnUrl = returnUrl;
+            
             return View();
         }
 
-        //
-        // POST: /Account/Login
+        // ============================================
+        // LOGIN - POST
+        // ============================================
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -78,34 +94,56 @@ namespace DA_LTW.Controllers
                 return View(model);
             }
 
-            // This doesn't count login failures towards account lockout
-            // To enable password failures to trigger account lockout, change to shouldLockout: true
-            var result = await SignInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, shouldLockout: false);
-            switch (result)
+            try
             {
-                case SignInStatus.Success:
-                    return RedirectToLocal(returnUrl);
-                case SignInStatus.LockedOut:
-                    return View("Lockout");
-                case SignInStatus.RequiresVerification:
-                    return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
-                case SignInStatus.Failure:
-                default:
-                    ModelState.AddModelError("", "Email hoặc mật khẩu không đúng.");
-                    return View(model);
+                var result = await SignInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, shouldLockout: false);
+                
+                switch (result)
+                {
+                    case SignInStatus.Success:
+                        // Redirect an toàn - tránh redirect loop
+                        return SafeRedirect(returnUrl);
+                        
+                    case SignInStatus.LockedOut:
+                        return View("Lockout");
+                        
+                    case SignInStatus.RequiresVerification:
+                        return RedirectToAction("SendCode", new { ReturnUrl = returnUrl, RememberMe = model.RememberMe });
+                        
+                    case SignInStatus.Failure:
+                    default:
+                        ModelState.AddModelError("", "Email hoặc mật khẩu không đúng.");
+                        return View(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log error và hiển thị message
+                System.Diagnostics.Debug.WriteLine($"Login error: {ex.Message}");
+                ModelState.AddModelError("", "Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại.");
+                return View(model);
             }
         }
 
-        //
-        // GET: /Account/Register
+        // ============================================
+        // REGISTER - GET
+        // ============================================
+        [HttpGet]
         [AllowAnonymous]
         public ActionResult Register()
         {
+            // Defensive null checks
+            if (User?.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+            
             return View();
         }
 
-        //
-        // POST: /Account/Register
+        // ============================================
+        // REGISTER - POST
+        // ============================================
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -113,34 +151,42 @@ namespace DA_LTW.Controllers
         {
             if (ModelState.IsValid)
             {
-                var user = new ApplicationUser 
-                { 
-                    UserName = model.Email, 
-                    Email = model.Email,
-                    FullName = model.FullName,
-                    PhoneNumber = model.PhoneNumber
-                };
-                
-                var result = await UserManager.CreateAsync(user, model.Password);
-                
-                if (result.Succeeded)
+                try
                 {
-                    // Add user to "User" role by default
-                    await UserManager.AddToRoleAsync(user.Id, "User");
+                    var user = new ApplicationUser 
+                    { 
+                        UserName = model.Email, 
+                        Email = model.Email,
+                        FullName = model.FullName,
+                        PhoneNumber = model.PhoneNumber
+                    };
                     
-                    await SignInManager.SignInAsync(user, isPersistent: false, rememberBrowser: false);
+                    var result = await UserManager.CreateAsync(user, model.Password);
+                    
+                    if (result.Succeeded)
+                    {
+                        // Add user to "User" role by default
+                        await UserManager.AddToRoleAsync(user.Id, "User");
+                        
+                        await SignInManager.SignInAsync(user, isPersistent: false, rememberBrowser: false);
 
-                    return RedirectToAction("Index", "Home");
+                        return RedirectToAction("Index", "Home");
+                    }
+                    AddErrors(result);
                 }
-                AddErrors(result);
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Register error: {ex.Message}");
+                    ModelState.AddModelError("", "Có lỗi xảy ra khi đăng ký. Vui lòng thử lại.");
+                }
             }
 
-            // If we got this far, something failed, redisplay form
             return View(model);
         }
 
-        //
-        // GET: /Account/EditProfile
+        // ============================================
+        // EDIT PROFILE - Yêu cầu đăng nhập
+        // ============================================
         [Authorize]
         public async Task<ActionResult> EditProfile()
         {
@@ -162,8 +208,6 @@ namespace DA_LTW.Controllers
             return View(model);
         }
 
-        //
-        // POST: /Account/EditProfile
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
@@ -198,8 +242,9 @@ namespace DA_LTW.Controllers
             return View(model);
         }
 
-        //
-        // GET: /Account/MyOrders
+        // ============================================
+        // MY ORDERS - Yêu cầu đăng nhập
+        // ============================================
         [Authorize]
         public ActionResult MyOrders()
         {
@@ -215,8 +260,9 @@ namespace DA_LTW.Controllers
             }
         }
 
-        //
-        // GET: /Account/OrderDetails
+        // ============================================
+        // ORDER DETAILS - Yêu cầu đăng nhập
+        // ============================================
         [Authorize]
         public ActionResult OrderDetails(int? orderId)
         {
@@ -243,8 +289,9 @@ namespace DA_LTW.Controllers
             }
         }
 
-        //
-        // POST: /Account/CancelOrder
+        // ============================================
+        // CANCEL ORDER - Yêu cầu đăng nhập
+        // ============================================
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
@@ -262,16 +309,13 @@ namespace DA_LTW.Controllers
                     return Json(new { success = false, message = "Không tìm thấy đơn hàng." });
                 }
 
-                // Only allow cancelling Pending or Confirmed orders
                 if (order.Status != "Pending" && order.Status != "Confirmed")
                 {
                     return Json(new { success = false, message = "Không thể hủy đơn hàng ở trạng thái này." });
                 }
 
-                // Update order status
                 order.Status = "Cancelled";
 
-                // Restore stock for each item
                 foreach (var item in order.OrderDetails)
                 {
                     if (item.BookID.HasValue)
@@ -294,23 +338,85 @@ namespace DA_LTW.Controllers
 
                 db.SaveChanges();
 
-                return Json(new { success = true, message = "Đã hủy đơn hàng thành công. Số lượng sản phẩm đã được hoàn trả về kho." });
+                return Json(new { success = true, message = "Đã hủy đơn hàng thành công." });
             }
         }
 
-        //
-        // POST: /Account/LogOff
+        // ============================================
+        // LOG OFF
+        // ============================================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult LogOff()
         {
             AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
             
-            // Clear cart session data
             Session.Remove("CartCount");
             Session.Remove("Cart");
             
             return RedirectToAction("Index", "Home");
+        }
+
+        // ============================================
+        // HELPER METHODS
+        // ============================================
+        
+        /// <summary>
+        /// Kiểm tra xem returnUrl có hợp lệ không
+        /// QUAN TRỌNG: Tránh redirect loop bằng cách loại bỏ các URL liên quan đến Account
+        /// </summary>
+        private bool IsValidReturnUrl(string returnUrl)
+        {
+            if (string.IsNullOrEmpty(returnUrl))
+                return false;
+            
+            // Defensive null check for Url helper
+            if (Url == null)
+                return false;
+                
+            // Phải là URL local
+            if (!Url.IsLocalUrl(returnUrl))
+                return false;
+            
+            // KHÔNG cho phép redirect về các trang Account (tránh loop)
+            var lowerUrl = returnUrl.ToLowerInvariant();
+            if (lowerUrl.Contains("/account/login") || 
+                lowerUrl.Contains("/account/register") ||
+                lowerUrl.Contains("/account/logoff"))
+            {
+                return false;
+            }
+            
+            return true;
+        }
+        
+        /// <summary>
+        /// Redirect an toàn - luôn fallback về Home nếu returnUrl không hợp lệ
+        /// </summary>
+        private ActionResult SafeRedirect(string returnUrl)
+        {
+            try
+            {
+                if (IsValidReturnUrl(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"SafeRedirect error: {ex.Message}");
+            }
+            
+            // Mặc định về trang chủ
+            return RedirectToAction("Index", "Home");
+        }
+
+        private void AddErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError("", error);
+            }
         }
 
         protected override void Dispose(bool disposing)
@@ -332,24 +438,5 @@ namespace DA_LTW.Controllers
 
             base.Dispose(disposing);
         }
-
-        #region Helpers
-        private void AddErrors(IdentityResult result)
-        {
-            foreach (var error in result.Errors)
-            {
-                ModelState.AddModelError("", error);
-            }
-        }
-
-        private ActionResult RedirectToLocal(string returnUrl)
-        {
-            if (Url.IsLocalUrl(returnUrl))
-            {
-                return Redirect(returnUrl);
-            }
-            return RedirectToAction("Index", "Home");
-        }
-        #endregion
     }
 }

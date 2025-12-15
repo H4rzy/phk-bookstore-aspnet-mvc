@@ -14,12 +14,35 @@ namespace DA_LTW
     {
         public void Configuration(IAppBuilder app)
         {
-            ConfigureAuth(app);
+            // Configure authentication
+            try
+            {
+                ConfigureAuth(app);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Auth configuration error: {ex.Message}");
+                // Re-throw to make configuration errors visible
+                throw;
+            }
             
             // Initialize database roles
-            using (var context = new ApplicationDbContext())
+            // Only if database is available - don't block app startup
+            try
             {
-                DatabaseInitializer.InitializeAsync(context).Wait();
+                using (var context = new ApplicationDbContext())
+                {
+                    // Test connection first
+                    if (context.Database.Exists())
+                    {
+                        DatabaseInitializer.InitializeAsync(context).Wait();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Database initialization error: {ex.Message}");
+                // Don't throw here - allow app to start even if DB init fails
             }
         }
 
