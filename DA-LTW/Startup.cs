@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using DA_LTW.Models;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.Owin;
@@ -14,36 +15,79 @@ namespace DA_LTW
     {
         public void Configuration(IAppBuilder app)
         {
-
-            // Configure authentication
             try
             {
+                LogStartup("OWIN Configuration starting...");
+                
+                // Configure authentication
                 ConfigureAuth(app);
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Auth configuration error: {ex.Message}");
-                // Re-throw to make configuration errors visible
-                throw;
-            }
-            
-            // Initialize database roles
-            // Only if database is available - don't block app startup
-            try
-            {
-                using (var context = new ApplicationDbContext())
+                LogStartup("Authentication configured successfully.");
+                
+                // Initialize database roles
+                // Only if database is available - don't block app startup
+                try
                 {
-                    // Test connection first
-                    if (context.Database.Exists())
+                    LogStartup("Attempting database initialization...");
+                    using (var context = new ApplicationDbContext())
                     {
-                        DatabaseInitializer.InitializeAsync(context).Wait();
+                        // Test connection first
+                        if (context.Database.Exists())
+                        {
+                            LogStartup("Database exists, initializing roles...");
+                            DatabaseInitializer.InitializeAsync(context).Wait();
+                            LogStartup("Database roles initialized successfully.");
+                        }
+                        else
+                        {
+                            LogStartup("WARNING: Database does not exist!");
+                        }
                     }
                 }
+                catch (Exception ex)
+                {
+                    LogStartup($"Database initialization error (non-fatal): {ex.GetType().Name}: {ex.Message}");
+                    if (ex.InnerException != null)
+                    {
+                        LogStartup($"  Inner: {ex.InnerException.Message}");
+                    }
+                    // Don't throw here - allow app to start even if DB init fails
+                }
+                
+                LogStartup("OWIN Configuration completed successfully.");
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Database initialization error: {ex.Message}");
-                // Don't throw here - allow app to start even if DB init fails
+                LogStartup($"FATAL OWIN ERROR: {ex.GetType().Name}: {ex.Message}");
+                LogStartup($"StackTrace: {ex.StackTrace}");
+                if (ex.InnerException != null)
+                {
+                    LogStartup($"Inner Exception: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
+                    LogStartup($"Inner StackTrace: {ex.InnerException.StackTrace}");
+                }
+                throw; // Re-throw so the error is visible
+            }
+        }
+        
+        private void LogStartup(string message)
+        {
+            try
+            {
+                // Use a path that should work on most hosting
+                string basePath = AppDomain.CurrentDomain.BaseDirectory;
+                string logPath = Path.Combine(basePath, "App_Data", "startup_log.txt");
+                string logDir = Path.GetDirectoryName(logPath);
+                
+                if (!Directory.Exists(logDir))
+                {
+                    Directory.CreateDirectory(logDir);
+                }
+                
+                string logLine = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}";
+                File.AppendAllText(logPath, logLine + Environment.NewLine);
+            }
+            catch
+            {
+                // Ignore logging errors
             }
         }
 
@@ -73,3 +117,4 @@ namespace DA_LTW
         }
     }
 }
+

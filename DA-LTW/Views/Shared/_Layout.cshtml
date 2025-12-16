@@ -1,8 +1,41 @@
 @using DA_LTW.Models
+@using System.Web.Caching
 @{
-    var db = new BookstoreContext();
-    var allGenres = db.BookGenres.OrderBy(g => g.Name).ToList();
-    var allProductCategories = db.ProductCategories.OrderBy(c => c.Name).ToList();
+    // CRITICAL FIX: Wrap database calls in try-catch to prevent 500 errors when database is unavailable
+    List<BookGenre> allGenres = new List<BookGenre>();
+    List<ProductCategory> allProductCategories = new List<ProductCategory>();
+    
+    try
+    {
+        // Try to get from cache first (improves performance and reduces DB load)
+        allGenres = HttpContext.Current?.Cache["Layout_AllGenres"] as List<BookGenre>;
+        allProductCategories = HttpContext.Current?.Cache["Layout_AllProductCategories"] as List<ProductCategory>;
+        
+        if (allGenres == null || allProductCategories == null)
+        {
+            using (var db = new BookstoreContext())
+            {
+                allGenres = db.BookGenres.OrderBy(g => g.Name).ToList();
+                allProductCategories = db.ProductCategories.OrderBy(c => c.Name).ToList();
+                
+                // Cache for 10 minutes to reduce database load
+                if (HttpContext.Current != null)
+                {
+                    HttpContext.Current.Cache.Insert("Layout_AllGenres", allGenres, null, 
+                        DateTime.Now.AddMinutes(10), Cache.NoSlidingExpiration);
+                    HttpContext.Current.Cache.Insert("Layout_AllProductCategories", allProductCategories, null, 
+                        DateTime.Now.AddMinutes(10), Cache.NoSlidingExpiration);
+                }
+            }
+        }
+    }
+    catch (Exception ex)
+    {
+        // Log the error but don't crash the page - menu will just be empty
+        System.Diagnostics.Debug.WriteLine($"Layout database error: {ex.Message}");
+        allGenres = allGenres ?? new List<BookGenre>();
+        allProductCategories = allProductCategories ?? new List<ProductCategory>();
+    }
 }
 <!DOCTYPE html>
 <html>
